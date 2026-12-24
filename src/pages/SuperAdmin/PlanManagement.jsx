@@ -47,6 +47,8 @@ import {
   Clear as ClearIcon,
   ViewList as ViewListIcon,
   ViewModule as ViewModuleIcon,
+  Star as StarIcon,
+  StarBorder as StarBorderIcon,
 } from "@mui/icons-material";
 import { FaCrown, FaShieldAlt, FaUsers, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
@@ -186,6 +188,7 @@ const PlanManagement = () => {
     price: "",
     duration: "",
     status: "active",
+    isRecommended: false,
   });
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletePlanId, setDeletePlanId] = useState(null);
@@ -364,6 +367,7 @@ const PlanManagement = () => {
       price: "",
       duration: "",
       status: "active",
+      isRecommended: false,
     });
     setShowModal(true);
   };
@@ -395,13 +399,28 @@ const PlanManagement = () => {
       _id: plan._id,
       name: plan.name,
       description: plan.description,
+      points: Array.isArray(plan.points) ? plan.points : [],
       minUsers: plan.minUsers,
       maxUsers: plan.maxUsers,
       price: plan.price,
       duration: plan.duration || "monthly",
       status: plan.status || "active",
+      isRecommended: Boolean(plan.isRecommended),
     });
     setShowModal(true);
+  };
+
+  const handleToggleRecommended = async (plan) => {
+    try {
+      await dispatch(
+        updatePlan({
+          planId: plan._id,
+          updatedPlan: { isRecommended: !plan.isRecommended },
+        })
+      ).unwrap();
+    } catch (error) {
+      toast.error(error?.message || "Failed to update recommended plan");
+    }
   };
 
   const confirmDelete = (id) => {
@@ -464,6 +483,10 @@ const PlanManagement = () => {
       else return aVal < bVal ? 1 : aVal > bVal ? -1 : 0;
     });
 
+  const isAddOnPlan = (plan) => plan?.name?.toLowerCase().includes("add on");
+  const subscriptionPlans = filteredAndSortedPlans.filter((plan) => !isAddOnPlan(plan));
+  const addOnPlans = filteredAndSortedPlans.filter((plan) => isAddOnPlan(plan));
+
   const getPlanIcon = (planName) => {
     if (planName?.includes("Enterprise")) return <FaCrown />;
     if (planName?.includes("Premium")) return <FaShieldAlt />;
@@ -501,11 +524,11 @@ const PlanManagement = () => {
   };
 
   // ── Card Grid View ────────────────────────────────────────────────────────
-  const CardGridView = () => (
+  const CardGridView = ({ plans = [], isAddOn = false }) => (
     <Box sx={{ p: { xs: 1, sm: 1.5, md: 2 } }}>
       <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }}>
         <AnimatePresence>
-          {filteredAndSortedPlans.map((plan, index) => (
+          {plans.map((plan, index) => (
             <Grid item xs={12} sm={6} md={4} lg={3} key={plan._id}>
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -584,6 +607,44 @@ const PlanManagement = () => {
                         </Typography>
                       </Box>
                     </Box>
+                    {!isAddOn && (
+                      <Tooltip
+                        title={
+                          plan.isRecommended
+                            ? "Click to remove Recommended"
+                            : "Click to set as Recommended plan"
+                        }
+                      >
+                        <Chip
+                          onClick={() => handleToggleRecommended(plan)}
+                          icon={
+                            plan.isRecommended ? (
+                              <StarIcon sx={{ fontSize: "13px !important", color: "#926c00 !important" }} />
+                            ) : (
+                              <StarBorderIcon sx={{ fontSize: "13px !important", color: "text.secondary" }} />
+                            )
+                          }
+                          label={plan.isRecommended ? "Recommended" : "Recommend"}
+                          size="small"
+                          sx={{
+                            cursor: "pointer",
+                            bgcolor: plan.isRecommended
+                              ? alpha("#CEA72C", 0.16)
+                              : alpha(theme.palette.text.secondary, 0.08),
+                            color: plan.isRecommended ? "#926c00" : "text.secondary",
+                            fontWeight: 700,
+                            fontSize: "0.65rem",
+                            height: 22,
+                            flexShrink: 0,
+                            transition: "all 0.2s ease",
+                            "&:hover": {
+                              bgcolor: alpha("#CEA72C", 0.22),
+                              color: "#926c00",
+                            },
+                          }}
+                        />
+                      </Tooltip>
+                    )}
                   </Box>
 
                   <CardContent sx={{ flexGrow: 1, p: 2.5, pt: 0 }}>
@@ -683,10 +744,10 @@ const PlanManagement = () => {
   );
 
   // ── Mobile Card View ──────────────────────────────────────────────────────
-  const MobileCardView = () => (
+  const MobileCardView = ({ plans = [], isAddOn = false }) => (
     <Box sx={{ p: { xs: 1, sm: 1.5 } }}>
       <AnimatePresence>
-        {filteredAndSortedPlans.map((plan, index) => (
+        {plans.map((plan, index) => (
           <motion.div
             key={plan._id}
             initial={{ opacity: 0, y: 10 }}
@@ -750,6 +811,44 @@ const PlanManagement = () => {
                     </Typography>
                   </Box>
                 </Box>
+                {!isAddOn && (
+                  <Tooltip
+                    title={
+                      plan.isRecommended
+                        ? "Click to remove Recommended"
+                        : "Click to set as Recommended plan"
+                    }
+                  >
+                    <Chip
+                      onClick={() => handleToggleRecommended(plan)}
+                      icon={
+                        plan.isRecommended ? (
+                          <StarIcon sx={{ fontSize: "11px !important", color: "#926c00 !important" }} />
+                        ) : (
+                          <StarBorderIcon sx={{ fontSize: "11px !important", color: "text.secondary" }} />
+                        )
+                      }
+                      label={plan.isRecommended ? "Recommended" : "Recommend"}
+                      size="small"
+                      sx={{
+                        cursor: "pointer",
+                        bgcolor: plan.isRecommended
+                          ? alpha("#CEA72C", 0.16)
+                          : alpha(theme.palette.text.secondary, 0.08),
+                        color: plan.isRecommended ? "#926c00" : "text.secondary",
+                        fontWeight: 700,
+                        fontSize: "0.6rem",
+                        height: 20,
+                        flexShrink: 0,
+                        transition: "all 0.2s ease",
+                        "&:hover": {
+                          bgcolor: alpha("#CEA72C", 0.22),
+                          color: "#926c00",
+                        },
+                      }}
+                    />
+                  </Tooltip>
+                )}
               </Box>
 
               <CardContent sx={{ p: { xs: 1.5, sm: 2 }, pt: 0, pb: 0 }}>
@@ -847,7 +946,7 @@ const PlanManagement = () => {
   );
 
   // ── Desktop Table View ────────────────────────────────────────────────────
-  const DesktopTableView = () => (
+  const DesktopTableView = ({ plans = [], isAddOn = false }) => (
     <TableContainer
       sx={{
         overflowX: 'auto',
@@ -898,7 +997,7 @@ const PlanManagement = () => {
         </TableHead>
         <TableBody>
           <AnimatePresence>
-            {filteredAndSortedPlans.map((plan, index) => {
+            {plans.map((plan, index) => {
               const rowBg = index % 2 === 0 ? "transparent" : alpha(theme.palette.primary.main, 0.02);
               return (
                 <TableRow
@@ -937,6 +1036,44 @@ const PlanManagement = () => {
                       >
                         {plan.name}
                       </Typography>
+                      {!isAddOn && (
+                        <Tooltip
+                          title={
+                            plan.isRecommended
+                              ? "Click to remove Recommended"
+                              : "Click to set as Recommended plan"
+                          }
+                        >
+                          <Chip
+                            onClick={() => handleToggleRecommended(plan)}
+                            icon={
+                              plan.isRecommended ? (
+                                <StarIcon sx={{ fontSize: "11px !important", color: "#926c00 !important" }} />
+                              ) : (
+                                <StarBorderIcon sx={{ fontSize: "11px !important", color: "text.secondary" }} />
+                              )
+                            }
+                            label={plan.isRecommended ? "Recommended" : "Recommend"}
+                            size="small"
+                            sx={{
+                              cursor: "pointer",
+                              bgcolor: plan.isRecommended
+                                ? alpha("#CEA72C", 0.16)
+                                : alpha(theme.palette.text.secondary, 0.08),
+                              color: plan.isRecommended ? "#926c00" : "text.secondary",
+                              fontWeight: 700,
+                              fontSize: "0.6rem",
+                              height: 20,
+                              flexShrink: 0,
+                              transition: "all 0.2s ease",
+                              "&:hover": {
+                                bgcolor: alpha("#CEA72C", 0.22),
+                                color: "#926c00",
+                              },
+                            }}
+                          />
+                        </Tooltip>
+                      )}
                     </Box>
                   </TableCell>
                   <TableCell sx={{ bgcolor: rowBg, py: { xs: 1, sm: 1.5 } }}>
@@ -1132,7 +1269,7 @@ const PlanManagement = () => {
           {/* ── Page heading ── */}
           <motion.div variants={itemVariants}>
             <Box sx={{
-              mb: { xs: 1.5, sm: 2, md: 3 },
+              mb: { xs: 1, sm: 1.25 },
               display: 'flex',
               flexDirection: { xs: 'column', sm: 'row' },
               justifyContent: 'space-between',
@@ -1144,7 +1281,6 @@ const PlanManagement = () => {
                   variant={isMobile ? "body1" : "h6"}
                   fontWeight="800"
                   color={theme.palette.primary.main}
-                  gutterBottom
                   sx={{
                     color: 'text.primary',
                     fontSize: {
@@ -1157,9 +1293,6 @@ const PlanManagement = () => {
                   }}
                 >
                   Plan Management
-                </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.6rem', sm: '0.65rem' } }}>
-                  Create and manage all subscription plans
                 </Typography>
               </Box>
               {isRefreshing && <CircularProgress size={20} sx={{ color: theme.palette.primary.main }} />}
@@ -1365,28 +1498,6 @@ const PlanManagement = () => {
 
           {/* ── Plans table / card grid ── */}
           <motion.div variants={itemVariants} style={{ marginBottom: isMobile ? 20 : 30 }}>
-            <Box sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 0.5,
-              mb: { xs: 1, sm: 1.5, md: 2 },
-            }}>
-              <ViewModuleIcon style={{
-                color: theme.palette.text.secondary,
-                fontSize: isMobile ? 16 : 20
-              }} />
-              <Typography
-                variant={isMobile ? "body2" : "body1"}
-                fontWeight="600"
-                color="text.primary"
-                sx={{
-                  fontSize: { xs: '0.8rem', sm: '0.9rem', md: '1rem' }
-                }}
-              >
-                Plans Overview
-              </Typography>
-            </Box>
-
             <Paper
               elevation={0}
               sx={{
@@ -1397,9 +1508,38 @@ const PlanManagement = () => {
                 bgcolor: "background.paper",
               }}
             >
-              <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 2, pr: 2 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  justifyContent: 'space-between',
+                  alignItems: { xs: 'flex-start', sm: 'center' },
+                  gap: 1,
+                  pt: 2,
+                  px: { xs: 2, sm: 2.5 },
+                }}
+              >
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                  <ViewModuleIcon
+                    style={{
+                      color: theme.palette.text.secondary,
+                      fontSize: isMobile ? 16 : 20,
+                    }}
+                  />
+                  <Typography
+                    variant={isMobile ? "body2" : "body1"}
+                    fontWeight="600"
+                    color="text.primary"
+                    sx={{
+                      fontSize: { xs: '0.8rem', sm: '0.9rem', md: '1rem' },
+                    }}
+                  >
+                    Plans Overview
+                  </Typography>
+                </Box>
+
                 <Typography variant="caption" color="text.secondary">
-                  {!isMobile && (viewMode === 'list' ? 'List view' : 'Card view')} • Sorted by {getSortButtonText()} • {filteredAndSortedPlans.length} plans found
+                  {!isMobile && (viewMode === 'list' ? 'List view' : 'Card view')} • Sorted by {getSortButtonText()} • {subscriptionPlans.length} plans found
                 </Typography>
               </Box>
               {loading || isRefreshing ? (
@@ -1408,7 +1548,7 @@ const PlanManagement = () => {
                 </Box>
               ) : (
                 <>
-                  {filteredAndSortedPlans.length === 0 ? (
+                  {subscriptionPlans.length === 0 ? (
                     <Box sx={{ textAlign: "center", py: { xs: 3, sm: 4, md: 5 } }}>
                       <PeopleIcon sx={{ fontSize: { xs: 32, sm: 36 }, color: alpha(theme.palette.primary.main, 0.3), mb: 1.5 }} />
                       <Typography variant="body1" color="text.secondary" gutterBottom sx={{ fontSize: { xs: '0.9rem', sm: '1rem' } }}>
@@ -1421,9 +1561,81 @@ const PlanManagement = () => {
                   ) : (
                     <>
                       {isMobile ? (
-                        <MobileCardView />
+                        <MobileCardView plans={subscriptionPlans} />
                       ) : (
-                        viewMode === 'list' ? <DesktopTableView /> : <CardGridView />
+                        viewMode === 'list' ? <DesktopTableView plans={subscriptionPlans} /> : <CardGridView plans={subscriptionPlans} />
+                      )}
+                    </>
+                  )}
+                </>
+              )}
+            </Paper>
+
+            {/* ── Separate Add-on Plans Section ── */}
+            <Paper
+              elevation={0}
+              sx={{
+                mt: { xs: 2, sm: 2.5 },
+                borderRadius: { xs: 2, sm: 2.5, md: 3 },
+                border: "1px solid",
+                borderColor: alpha(theme.palette.primary.main, 0.1),
+                overflow: "hidden",
+                bgcolor: "background.paper",
+              }}
+            >
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: { xs: 'column', sm: 'row' },
+                  justifyContent: 'space-between',
+                  alignItems: { xs: 'flex-start', sm: 'center' },
+                  gap: 1,
+                  pt: 2,
+                  px: { xs: 2, sm: 2.5 },
+                }}
+              >
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                  <AddIcon
+                    style={{
+                      color: theme.palette.text.secondary,
+                      fontSize: isMobile ? 16 : 20,
+                    }}
+                  />
+                  <Typography
+                    variant={isMobile ? "body2" : "body1"}
+                    fontWeight="600"
+                    color="text.primary"
+                    sx={{
+                      fontSize: { xs: '0.8rem', sm: '0.9rem', md: '1rem' },
+                    }}
+                  >
+                    Add-on Plans
+                  </Typography>
+                </Box>
+
+                <Typography variant="caption" color="text.secondary">
+                  {!isMobile && (viewMode === 'list' ? 'List view' : 'Card view')} • {addOnPlans.length} add-on {addOnPlans.length === 1 ? 'plan' : 'plans'} found
+                </Typography>
+              </Box>
+              {loading || isRefreshing ? (
+                <Box sx={{ display: "flex", justifyContent: "center", py: { xs: 3, sm: 4, md: 5 } }}>
+                  <CircularProgress size={28} sx={{ color: theme.palette.primary.main }} />
+                </Box>
+              ) : (
+                <>
+                  {addOnPlans.length === 0 ? (
+                    <Box sx={{ textAlign: "center", py: { xs: 3, sm: 4 } }}>
+                      <AddIcon sx={{ fontSize: { xs: 30, sm: 34 }, color: alpha(theme.palette.primary.main, 0.3), mb: 1 }} />
+                      <Typography variant="body2" color="text.secondary">
+                        No add-on plans found
+                      </Typography>
+                    </Box>
+                  ) : (
+                    <>
+                      {isMobile ? (
+                        <MobileCardView plans={addOnPlans} isAddOn />
+                      ) : (
+                        viewMode === 'list' ? <DesktopTableView plans={addOnPlans} isAddOn /> : <CardGridView plans={addOnPlans} isAddOn />
                       )}
                     </>
                   )}

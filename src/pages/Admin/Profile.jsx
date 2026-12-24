@@ -79,6 +79,7 @@ const stagger = { animate: { transition: { staggerChildren: 0.05 } } };
 
 // ── ConfigField Component (for SuperAdmin tab) ────────────────────────────────
 const ConfigField = ({ label, value, icon, isSecret, isEditing, fieldName, editValue, onChange, showSecretKeys, onToggleSecret }) => {
+  const theme = useTheme();
   const isVisible = showSecretKeys[fieldName];
   const [localValue, setLocalValue] = useState(editValue || "");
   const [copied, setCopied] = useState(false);
@@ -147,15 +148,15 @@ const ConfigField = ({ label, value, icon, isSecret, isEditing, fieldName, editV
               fontSize: "0.86rem",
               borderColor: "#e2e8f0",
               transition: "all 0.2s ease",
-              "&:hover fieldset": { borderColor: "#102c4a" },
-              "&.Mui-focused fieldset": { borderColor: "#102c4a", borderWidth: "1.5px" },
+              "&:hover fieldset": { borderColor: theme.palette.primary.main },
+              "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main, borderWidth: "1.5px" },
             },
             "& .MuiFormHelperText-root": { fontSize: "0.7rem", mt: 0.4, color: "#64748b" },
           }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <Box sx={{ color: "#102c4a", display: "flex", alignItems: "center" }}>
+                <Box sx={{ color: theme.palette.primary.main, display: "flex", alignItems: "center" }}>
                   {React.cloneElement(icon, { sx: { fontSize: 18 } })}
                 </Box>
               </InputAdornment>
@@ -196,13 +197,13 @@ const ConfigField = ({ label, value, icon, isSecret, isEditing, fieldName, editV
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, minWidth: 0, flex: 1, pr: 1 }}>
-            <Box sx={{ color: hasValue ? "#102c4a" : "#94a3b8", display: "flex", alignItems: "center", flexShrink: 0 }}>
+            <Box sx={{ color: hasValue ? theme.palette.primary.main : "#94a3b8", display: "flex", alignItems: "center", flexShrink: 0 }}>
               {React.cloneElement(icon, { sx: { fontSize: 18 } })}
             </Box>
             <Typography
               sx={{
                 fontSize: "0.85rem",
-                color: hasValue ? "#0f172a" : "#94a3b8",
+                color: hasValue ? theme.palette.text.primary : "#94a3b8",
                 fontFamily: isSecret && !isVisible && hasValue ? "monospace" : "inherit",
                 fontWeight: hasValue ? 500 : 400,
                 fontStyle: hasValue ? "normal" : "italic",
@@ -219,14 +220,14 @@ const ConfigField = ({ label, value, icon, isSecret, isEditing, fieldName, editV
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.4, flexShrink: 0 }}>
             {isSecret && hasValue && (
               <Tooltip title={isVisible ? "Hide value" : "Reveal value"}>
-                <IconButton onClick={() => onToggleSecret(fieldName)} size="small" sx={{ color: "#64748b", p: 0.5, "&:hover": { color: "#102c4a" } }}>
+                <IconButton onClick={() => onToggleSecret(fieldName)} size="small" sx={{ color: "#64748b", p: 0.5, "&:hover": { color: theme.palette.primary.main } }}>
                   {isVisible ? <VisibilityOffIcon sx={{ fontSize: 17 }} /> : <VisibilityIcon sx={{ fontSize: 17 }} />}
                 </IconButton>
               </Tooltip>
             )}
             {hasValue && (
               <Tooltip title={copied ? "Copied!" : "Copy to clipboard"}>
-                <IconButton onClick={() => handleCopy(value)} size="small" sx={{ color: copied ? "#16a34a" : "#64748b", p: 0.5, "&:hover": { color: "#102c4a" } }}>
+                <IconButton onClick={() => handleCopy(value)} size="small" sx={{ color: copied ? "#16a34a" : "#64748b", p: 0.5, "&:hover": { color: theme.palette.primary.main } }}>
                   <CopyIcon sx={{ fontSize: 17 }} />
                 </IconButton>
               </Tooltip>
@@ -617,7 +618,7 @@ const Profile = () => {
   if (!initialDataLoaded && !userData?._id) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "60vh" }}>
-        <CircularProgress sx={{ color: "#102c4a" }} />
+        <CircularProgress sx={{ color: theme.palette.primary.main }} />
       </Box>
     );
   }
@@ -660,7 +661,7 @@ const Profile = () => {
                   variant="h5"
                   sx={{
                     fontWeight: 800,
-                    color: "#0f172a",
+                    color: theme.palette.text.primary,
                     fontSize: { xs: "1.35rem", sm: "1.65rem", md: "1.85rem" },
                     letterSpacing: "-0.02em",
                   }}
@@ -706,7 +707,7 @@ const Profile = () => {
                     },
                     "& .Mui-selected": {
                       color: "#ffffff !important",
-                      bgcolor: "#102c4a",
+                      bgcolor: theme.palette.primary.main,
                     },
                     "& .MuiTabs-indicator": { display: "none" },
                   }}
@@ -763,12 +764,12 @@ const Profile = () => {
                                   size="small"
                                   component="label"
                                   sx={{
-                                    bgcolor: "#102c4a",
+                                    bgcolor: theme.palette.primary.main,
                                     color: "white",
                                     width: 26,
                                     height: 26,
                                     boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-                                    "&:hover": { bgcolor: "#1e4f7a" },
+                                    "&:hover": { bgcolor: theme.palette.primary.dark },
                                   }}
                                 >
                                   <CameraIcon sx={{ fontSize: 14 }} />
@@ -818,8 +819,8 @@ const Profile = () => {
                                   sx={{
                                     width: 76,
                                     height: 76,
-                                    bgcolor: "#eef4fa",
-                                    color: "#102c4a",
+                                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                    color: theme.palette.primary.main,
                                     fontWeight: 800,
                                     fontSize: "1.6rem",
                                   }}
@@ -845,7 +846,7 @@ const Profile = () => {
                             sx={{
                               fontWeight: 800,
                               fontSize: { xs: "1.15rem", sm: "1.25rem" },
-                              color: "#0f172a",
+                              color: theme.palette.text.primary,
                               letterSpacing: "-0.01em",
                               lineHeight: 1.25,
                               wordBreak: "break-word",
@@ -864,13 +865,13 @@ const Profile = () => {
                               px: 1.5,
                               py: 0.4,
                               borderRadius: "20px",
-                              bgcolor: "#eef4fa",
-                              color: "#102c4a",
+                              bgcolor: alpha(theme.palette.primary.main, 0.08),
+                              color: theme.palette.primary.main,
                               fontWeight: 700,
                               fontSize: "0.78rem",
                             }}
                           >
-                            <ShieldIcon sx={{ fontSize: 14, color: "#102c4a" }} />
+                            <ShieldIcon sx={{ fontSize: 14, color: theme.palette.primary.main }} />
                             <span>{roleInfo.label}</span>
                           </Box>
                         </Box>
@@ -904,8 +905,8 @@ const Profile = () => {
                               width: 42,
                               height: 42,
                               borderRadius: "50%",
-                              bgcolor: "#eef4fa",
-                              color: "#102c4a",
+                              bgcolor: alpha(theme.palette.primary.main, 0.08),
+                              color: theme.palette.primary.main,
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -921,7 +922,7 @@ const Profile = () => {
                             <Typography
                               sx={{
                                 fontSize: "0.88rem",
-                                color: "#0f172a",
+                                color: theme.palette.text.primary,
                                 fontWeight: 700,
                                 mt: 0.3,
                                 wordBreak: "break-all",
@@ -939,8 +940,8 @@ const Profile = () => {
                               width: 42,
                               height: 42,
                               borderRadius: "50%",
-                              bgcolor: "#eef4fa",
-                              color: "#102c4a",
+                              bgcolor: alpha(theme.palette.primary.main, 0.08),
+                              color: theme.palette.primary.main,
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -956,7 +957,7 @@ const Profile = () => {
                             <Typography
                               sx={{
                                 fontSize: "0.88rem",
-                                color: "#0f172a",
+                                color: theme.palette.text.primary,
                                 fontWeight: 700,
                                 mt: 0.3,
                               }}
@@ -973,8 +974,8 @@ const Profile = () => {
                               width: 42,
                               height: 42,
                               borderRadius: "50%",
-                              bgcolor: "#eef4fa",
-                              color: "#102c4a",
+                              bgcolor: alpha(theme.palette.primary.main, 0.08),
+                              color: theme.palette.primary.main,
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -990,7 +991,7 @@ const Profile = () => {
                             <Typography
                               sx={{
                                 fontSize: "0.88rem",
-                                color: "#0f172a",
+                                color: theme.palette.text.primary,
                                 fontWeight: 700,
                                 mt: 0.3,
                               }}
@@ -1034,8 +1035,8 @@ const Profile = () => {
                         }}
                       >
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
-                          <ShieldIcon sx={{ fontSize: 24, color: "#102c4a" }} />
-                          <Typography sx={{ fontWeight: 800, fontSize: { xs: "1.1rem", sm: "1.2rem" }, color: "#0f172a" }}>
+                          <ShieldIcon sx={{ fontSize: 24, color: theme.palette.primary.main }} />
+                          <Typography sx={{ fontWeight: 800, fontSize: { xs: "1.1rem", sm: "1.2rem" }, color: theme.palette.text.primary }}>
                             Personal Information
                           </Typography>
                         </Box>
@@ -1051,12 +1052,12 @@ const Profile = () => {
                               fontWeight: 700,
                               fontSize: "0.82rem",
                               textTransform: "none",
-                              color: "#102c4a",
+                              color: theme.palette.primary.main,
                               borderColor: "#cbd5e1",
                               px: 2.2,
                               "&:hover": {
-                                borderColor: "#102c4a",
-                                bgcolor: alpha("#102c4a", 0.05),
+                                borderColor: theme.palette.primary.main,
+                                bgcolor: alpha(theme.palette.primary.main, 0.05),
                               },
                             }}
                           >
@@ -1100,13 +1101,13 @@ const Profile = () => {
                                   sx={{
                                     "& .MuiOutlinedInput-root": {
                                       borderRadius: "12px",
-                                      "&.Mui-focused fieldset": { borderColor: "#102c4a" },
+                                      "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
                                     },
                                   }}
                                   InputProps={{
                                     startAdornment: (
                                       <InputAdornment position="start">
-                                        <PersonIcon sx={{ color: "#102c4a", fontSize: 18 }} />
+                                        <PersonIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
                                       </InputAdornment>
                                     ),
                                   }}
@@ -1129,7 +1130,7 @@ const Profile = () => {
                                   InputProps={{
                                     startAdornment: (
                                       <InputAdornment position="start">
-                                        <EmailIcon sx={{ color: "#102c4a", fontSize: 18 }} />
+                                        <EmailIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
                                       </InputAdornment>
                                     ),
                                   }}
@@ -1150,13 +1151,13 @@ const Profile = () => {
                                   sx={{
                                     "& .MuiOutlinedInput-root": {
                                       borderRadius: "12px",
-                                      "&.Mui-focused fieldset": { borderColor: "#102c4a" },
+                                      "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
                                     },
                                   }}
                                   InputProps={{
                                     startAdornment: (
                                       <InputAdornment position="start">
-                                        <PhoneIcon sx={{ color: "#102c4a", fontSize: 18 }} />
+                                        <PhoneIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
                                       </InputAdornment>
                                     ),
                                   }}
@@ -1177,13 +1178,13 @@ const Profile = () => {
                                   sx={{
                                     "& .MuiOutlinedInput-root": {
                                       borderRadius: "12px",
-                                      "&.Mui-focused fieldset": { borderColor: "#102c4a" },
+                                      "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main },
                                     },
                                   }}
                                   InputProps={{
                                     startAdornment: (
                                       <InputAdornment position="start">
-                                        <LocationIcon sx={{ color: "#102c4a", fontSize: 18 }} />
+                                        <LocationIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
                                       </InputAdornment>
                                     ),
                                   }}
@@ -1217,8 +1218,8 @@ const Profile = () => {
                                       fontWeight: 700,
                                       fontSize: "0.82rem",
                                       textTransform: "none",
-                                      bgcolor: "#102c4a",
-                                      "&:hover": { bgcolor: "#1e4f7a" },
+                                      bgcolor: theme.palette.primary.main,
+                                      "&:hover": { bgcolor: theme.palette.primary.dark },
                                     }}
                                   >
                                     {loading ? "Saving..." : "Save Changes"}
@@ -1253,8 +1254,8 @@ const Profile = () => {
                                     width: 42,
                                     height: 42,
                                     borderRadius: "50%",
-                                    bgcolor: "#eef4fa",
-                                    color: "#102c4a",
+                                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                    color: theme.palette.primary.main,
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -1270,7 +1271,7 @@ const Profile = () => {
                                   <Typography
                                     sx={{
                                       fontSize: "0.88rem",
-                                      color: "#0f172a",
+                                      color: theme.palette.text.primary,
                                       fontWeight: 700,
                                       mt: 0.3,
                                     }}
@@ -1287,8 +1288,8 @@ const Profile = () => {
                                     width: 42,
                                     height: 42,
                                     borderRadius: "50%",
-                                    bgcolor: "#eef4fa",
-                                    color: "#102c4a",
+                                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                    color: theme.palette.primary.main,
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -1304,7 +1305,7 @@ const Profile = () => {
                                   <Typography
                                     sx={{
                                       fontSize: "0.88rem",
-                                      color: "#0f172a",
+                                      color: theme.palette.text.primary,
                                       fontWeight: 700,
                                       mt: 0.3,
                                       wordBreak: "break-all",
@@ -1322,8 +1323,8 @@ const Profile = () => {
                                     width: 42,
                                     height: 42,
                                     borderRadius: "50%",
-                                    bgcolor: "#eef4fa",
-                                    color: "#102c4a",
+                                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                    color: theme.palette.primary.main,
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -1339,7 +1340,7 @@ const Profile = () => {
                                   <Typography
                                     sx={{
                                       fontSize: "0.88rem",
-                                      color: "#0f172a",
+                                      color: theme.palette.text.primary,
                                       fontWeight: 700,
                                       mt: 0.3,
                                     }}
@@ -1356,8 +1357,8 @@ const Profile = () => {
                                     width: 42,
                                     height: 42,
                                     borderRadius: "50%",
-                                    bgcolor: "#eef4fa",
-                                    color: "#102c4a",
+                                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                    color: theme.palette.primary.main,
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -1373,7 +1374,7 @@ const Profile = () => {
                                   <Typography
                                     sx={{
                                       fontSize: "0.88rem",
-                                      color: "#0f172a",
+                                      color: theme.palette.text.primary,
                                       fontWeight: 700,
                                       mt: 0.3,
                                       lineHeight: 1.4,
@@ -1416,8 +1417,8 @@ const Profile = () => {
                   >
                     <Box>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1 }}>
-                        <ShieldIcon sx={{ fontSize: 22, color: "#102c4a" }} />
-                        <Typography sx={{ fontWeight: 800, fontSize: "1.15rem", color: "#0f172a" }}>
+                        <ShieldIcon sx={{ fontSize: 22, color: theme.palette.primary.main }} />
+                        <Typography sx={{ fontWeight: 800, fontSize: "1.15rem", color: theme.palette.text.primary }}>
                           Security & Credentials
                         </Typography>
                       </Box>
@@ -1436,7 +1437,7 @@ const Profile = () => {
                             fontWeight: 700,
                             fontSize: "0.84rem",
                             textTransform: "none",
-                            bgcolor: "#102c4a",
+                            bgcolor: theme.palette.primary.main,
                             color: "#ffffff",
                             px: 2.2,
                             display: "flex",
@@ -1444,7 +1445,7 @@ const Profile = () => {
                             alignItems: "center",
                             boxShadow: "0 3px 10px rgba(16, 44, 74, 0.2)",
                             "&:hover": {
-                              bgcolor: "#1e4f7a",
+                              bgcolor: theme.palette.primary.dark,
                             },
                           }}
                         >
@@ -1503,8 +1504,8 @@ const Profile = () => {
                     }}
                   >
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1 }}>
-                      <LockIcon sx={{ fontSize: 22, color: "#102c4a" }} />
-                      <Typography sx={{ fontWeight: 800, fontSize: "1.15rem", color: "#0f172a" }}>
+                      <LockIcon sx={{ fontSize: 22, color: theme.palette.primary.main }} />
+                      <Typography sx={{ fontWeight: 800, fontSize: "1.15rem", color: theme.palette.text.primary }}>
                         Account Protection
                       </Typography>
                     </Box>
@@ -1564,7 +1565,7 @@ const Profile = () => {
             <motion.div {...fadeUp(0.05)}>
               {configLoading ? (
                 <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", py: 10 }}>
-                  <CircularProgress size={32} sx={{ color: "#102c4a" }} />
+                  <CircularProgress size={32} sx={{ color: theme.palette.primary.main }} />
                 </Box>
               ) : (
                 <Box>
@@ -1594,20 +1595,20 @@ const Profile = () => {
                           px: 1.8,
                           py: 0.7,
                           borderRadius: "12px",
-                          bgcolor: configuredCount === totalConfig ? "#f0fdf4" : "#eef4fa",
+                          bgcolor: configuredCount === totalConfig ? "#f0fdf4" : alpha(theme.palette.primary.main, 0.08),
                           border: `1px solid ${configuredCount === totalConfig ? "#bbf7d0" : "#cbd5e1"}`,
                         }}
                       >
                         {configuredCount === totalConfig ? (
                           <CheckCircleIcon sx={{ fontSize: 18, color: "#16a34a" }} />
                         ) : (
-                          <ErrorOutlineIcon sx={{ fontSize: 18, color: "#102c4a" }} />
+                          <ErrorOutlineIcon sx={{ fontSize: 18, color: theme.palette.primary.main }} />
                         )}
                         <Typography
                           sx={{
                             fontSize: "0.82rem",
                             fontWeight: 700,
-                            color: configuredCount === totalConfig ? "#16a34a" : "#102c4a",
+                            color: configuredCount === totalConfig ? "#16a34a" : theme.palette.primary.main,
                           }}
                         >
                           {configuredCount}/{totalConfig} Keys Configured
@@ -1625,11 +1626,11 @@ const Profile = () => {
                           onClick={() => dispatch(getConfig())}
                           disabled={configLoading}
                           sx={{
-                            color: "#102c4a",
+                            color: theme.palette.primary.main,
                             p: 0.9,
-                            bgcolor: "#eef4fa",
+                            bgcolor: alpha(theme.palette.primary.main, 0.08),
                             borderRadius: "10px",
-                            "&:hover": { bgcolor: alpha("#102c4a", 0.12) },
+                            "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.12) },
                           }}
                         >
                           <RefreshIcon sx={{ fontSize: 18 }} />
@@ -1646,11 +1647,11 @@ const Profile = () => {
                             borderRadius: "10px",
                             fontWeight: 700,
                             fontSize: "0.82rem",
-                            bgcolor: "#102c4a",
+                            bgcolor: theme.palette.primary.main,
                             textTransform: "none",
                             px: 2,
                             boxShadow: "0 2px 8px rgba(16, 44, 74, 0.2)",
-                            "&:hover": { bgcolor: "#1e4f7a" },
+                            "&:hover": { bgcolor: theme.palette.primary.dark },
                           }}
                         >
                           Edit Configuration
@@ -1693,9 +1694,9 @@ const Profile = () => {
                               borderRadius: "10px",
                               fontWeight: 700,
                               fontSize: "0.8rem",
-                              bgcolor: "#102c4a",
+                              bgcolor: theme.palette.primary.main,
                               textTransform: "none",
-                              "&:hover": { bgcolor: "#1e4f7a" },
+                              "&:hover": { bgcolor: theme.palette.primary.dark },
                             }}
                           >
                             {configUpdateLoading ? "Saving..." : "Save Config"}
@@ -1781,8 +1782,8 @@ const Profile = () => {
                                     width: 44,
                                     height: 44,
                                     borderRadius: "14px",
-                                    bgcolor: "#eef4fa",
-                                    color: "#102c4a",
+                                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                    color: theme.palette.primary.main,
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -1792,7 +1793,7 @@ const Profile = () => {
                                   {React.cloneElement(section.icon, { sx: { fontSize: 22 } })}
                                 </Box>
                                 <Box>
-                                  <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", color: "#0f172a" }}>
+                                  <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", color: theme.palette.text.primary }}>
                                     {section.title}
                                   </Typography>
                                   <Typography sx={{ color: "#64748b", fontSize: "0.78rem" }}>

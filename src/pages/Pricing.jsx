@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import ScrollToTopButton from '../components/common/ScrollToTopButton';
@@ -53,7 +53,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import GroupIcon from '@mui/icons-material/Group';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import { FaCheck, FaTimes } from 'react-icons/fa';
+import { FaCheck, FaTimes, FaCheckCircle, FaTag, FaCopy, FaBolt, FaLayerGroup } from 'react-icons/fa';
+import { FiArrowRight } from 'react-icons/fi';
 import { getAvailablePlans } from '../redux/slices/planSlice';
 
 const Kicker = ({ children, color, center, className = "mb-3" }) => (
@@ -66,41 +67,179 @@ const Kicker = ({ children, color, center, className = "mb-3" }) => (
   </div>
 );
 
-const PlanCardSkeleton = () => {
-  const theme = useTheme();
-  return (
-    <Box sx={{ width: { xs: '100%', sm: 320 }, maxWidth: 320 }}>
-      <Card sx={{
-        height: '100%',
-        border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
-        borderRadius: 1.5,
-        p: { xs: 1.5, sm: 2, md: 2.5 },
-      }}>
-        <Box sx={{ textAlign: 'center', mb: 2 }}>
-          <Skeleton variant="circular" width={48} height={48} sx={{ mx: 'auto', mb: 1.5, bgcolor: alpha(theme.palette.primary.main, 0.2) }} />
-          <Skeleton variant="text" width="60%" height={24} sx={{ mx: 'auto', mb: 0.5, bgcolor: alpha(theme.palette.primary.main, 0.1) }} />
-          <Skeleton variant="text" width="80%" height={16} sx={{ mx: 'auto', mb: 1, bgcolor: alpha(theme.palette.primary.main, 0.1) }} />
-          <Box sx={{ mb: 1 }}>
-            <Skeleton variant="text" width="40%" height={28} sx={{ mx: 'auto', bgcolor: alpha(theme.palette.primary.main, 0.2) }} />
-          </Box>
-        </Box>
-        <Skeleton variant="rounded" width="100%" height={36} sx={{ mb: 1.5, borderRadius: 1.5, bgcolor: alpha(theme.palette.primary.main, 0.1) }} />
-        <Box sx={{ flexGrow: 1 }}>
+const PlanCardSkeleton = ({ isCustom = false }) => (
+  <div className={`w-full sm:w-[48%] lg:w-[23.5%] ${isCustom ? 'lg:w-[32%] max-w-md' : 'max-w-sm'} flex`}>
+    <div
+      className="w-full rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-sm"
+      style={{
+        backgroundColor: isCustom ? '#282628' : '#534360',
+        border: isCustom ? '1px solid rgba(255, 255, 255, 0.1)' : '1.5px solid #CEA72C',
+      }}
+    >
+      <div>
+        {/* Mobile Skeleton Header */}
+        <div className="flex sm:hidden items-center justify-between gap-2 mb-3">
+          <Skeleton variant="text" width="45%" height={22} sx={{ bgcolor: 'rgba(255,255,255,0.14)' }} />
+          <Skeleton variant="text" width="25%" height={24} sx={{ bgcolor: 'rgba(206, 167, 44, 0.32)' }} />
+        </div>
+
+        {/* Desktop Skeleton Header & Price */}
+        <div className="hidden sm:block">
+          <Skeleton variant="text" width="52%" height={24} sx={{ mb: 1, bgcolor: 'rgba(255,255,255,0.14)' }} />
+          <Skeleton variant="text" width="44%" height={38} sx={{ mb: 1.5, bgcolor: 'rgba(206, 167, 44, 0.32)' }} />
+          <div className="my-4" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.12)' }} />
+        </div>
+
+        {/* Features Skeleton */}
+        <div className="space-y-2 mb-4 sm:mb-6">
           {[1, 2, 3, 4].map((item) => (
-            <Box key={item} sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 1 }}>
-              <Skeleton variant="circular" width={16} height={16} sx={{ bgcolor: alpha(theme.palette.primary.main, 0.2) }} />
-              <Skeleton variant="text" width="80%" height={16} sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1) }} />
-            </Box>
+            <div key={item} className="flex items-center gap-2">
+              <Skeleton variant="circular" width={14} height={14} sx={{ flexShrink: 0, bgcolor: 'rgba(206, 167, 44, 0.35)' }} />
+              <Skeleton variant="text" width={item % 2 === 0 ? '72%' : '86%'} height={16} sx={{ bgcolor: 'rgba(255,255,255,0.12)' }} />
+            </div>
           ))}
-        </Box>
-      </Card>
-    </Box>
+        </div>
+      </div>
+
+      {/* Button Skeleton */}
+      <Skeleton variant="rounded" width="100%" height={38} sx={{ borderRadius: '9999px', bgcolor: 'rgba(206, 167, 44, 0.35)' }} />
+    </div>
+  </div>
+);
+
+const AutoScrollFeatures = ({ features, limitations, checkColor, featureColor, subColor, isDark }) => {
+  const listRef = useRef(null);
+  const pausedRef = useRef(false);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+
+    let direction = 1;
+    let pauseUntil = Date.now() + 1200;
+    let timerId;
+
+    const tick = () => {
+      if (!pausedRef.current && el.scrollHeight > el.clientHeight + 2) {
+        const now = Date.now();
+        if (now >= pauseUntil) {
+          const maxScroll = el.scrollHeight - el.clientHeight;
+          el.scrollTop += direction;
+          if (direction === 1 && el.scrollTop >= maxScroll - 1) {
+            direction = -1;
+            pauseUntil = now + 1500;
+          } else if (direction === -1 && el.scrollTop <= 0) {
+            direction = 1;
+            pauseUntil = now + 1500;
+          }
+        }
+      }
+      timerId = setTimeout(tick, 40);
+    };
+
+    timerId = setTimeout(tick, 40);
+    return () => clearTimeout(timerId);
+  }, [features, limitations]);
+
+  return (
+    <ul
+      ref={listRef}
+      onMouseEnter={() => { pausedRef.current = true; }}
+      onMouseLeave={() => { pausedRef.current = false; }}
+      onTouchStart={() => { pausedRef.current = true; }}
+      onTouchEnd={() => { pausedRef.current = false; }}
+      className={`space-y-1.5 sm:space-y-2.5 p-0 m-0 list-none mb-4 sm:mb-6 max-h-[108px] sm:max-h-[126px] overflow-y-auto pr-2 ${isDark ? 'tf-plan-scroll-dark' : 'tf-plan-scroll'}`}
+    >
+      {features.map((feature, i) => (
+        <li key={i} className="flex items-start gap-2 text-left">
+          <FaCheckCircle
+            size={13}
+            className="flex-shrink-0 mt-0.5"
+            style={{ color: checkColor }}
+          />
+          <span className="text-xs sm:text-[13px] leading-snug" style={{ color: featureColor }}>
+            {feature}
+          </span>
+        </li>
+      ))}
+      {limitations?.map((lim, i) => (
+        <li key={`lim-${i}`} className="flex items-start gap-2 text-left opacity-50">
+          <FaCheckCircle
+            size={13}
+            className="flex-shrink-0 mt-0.5"
+            style={{ color: subColor }}
+          />
+          <span className="text-xs sm:text-[13px] leading-snug" style={{ color: subColor }}>
+            {lim}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 };
 
-const CouponSection = ({ theme }) => {
+const CouponSection = () => {
   const [copied, setCopied] = useState(false);
-  const promoCode = 'TRACKF20';
+  const [discount, setDiscount] = useState(0);
+  const [promoCode, setPromoCode] = useState('TRACKF20');
+  const [isCut, setIsCut] = useState(false);
+  const cardRef = useRef(null);
+  const isInView = useInView(cardRef, { once: true, amount: 0.4 });
+
+  useEffect(() => {
+    if (!isInView) return;
+
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const randomCode = () => {
+      let suffix = '';
+      for (let i = 0; i < 3; i += 1) {
+        suffix += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return `TRACK${suffix}`;
+    };
+
+    let cancelled = false;
+    let intervalId = null;
+    let cutTimeoutId = null;
+    let loopTimeoutId = null;
+
+    const runCycle = () => {
+      if (cancelled) return;
+      let current = 0;
+      setDiscount(0);
+      setIsCut(false);
+      setPromoCode(randomCode());
+
+      intervalId = setInterval(() => {
+        if (cancelled) return;
+        current += 10;
+        if (current <= 100) {
+          setDiscount(current);
+          setPromoCode(current === 100 ? 'TRACKF20' : randomCode());
+        }
+        if (current >= 100) {
+          clearInterval(intervalId);
+          intervalId = null;
+          cutTimeoutId = setTimeout(() => {
+            if (cancelled) return;
+            setIsCut(true);
+            loopTimeoutId = setTimeout(() => {
+              if (!cancelled) runCycle();
+            }, 1800);
+          }, 150);
+        }
+      }, 500);
+    };
+
+    runCycle();
+
+    return () => {
+      cancelled = true;
+      if (intervalId) clearInterval(intervalId);
+      if (cutTimeoutId) clearTimeout(cutTimeoutId);
+      if (loopTimeoutId) clearTimeout(loopTimeoutId);
+    };
+  }, [isInView]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(promoCode);
@@ -108,126 +247,212 @@ const CouponSection = ({ theme }) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const couponPoints = [
+    {
+      icon: <FaCheckCircle size={15} />,
+      title: 'Available on All Plans',
+      desc: 'From our Basic starter plan to fully customized Enterprise solutions, coupons apply to all options.',
+    },
+    {
+      icon: <FaLayerGroup size={14} />,
+      title: 'Stackable with Discounts',
+      desc: 'Our promo codes can be combined with existing annual billing discounts for maximum savings.',
+    },
+    {
+      icon: <FaBolt size={14} />,
+      title: 'Simple One-Click Activation',
+      desc: 'Just enter your promo code at the checkout page. The discount updates your payment amount instantly.',
+    },
+  ];
+
   return (
-    <section className="py-16 sm:py-20 relative overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
-      {/* Background blobs */}
-      <Box sx={{
-        position: 'absolute', top: '-10%', right: '10%', width: 400, height: 400,
-        background: `radial-gradient(circle, ${alpha(theme.palette.primary.main, 0.08)} 0%, transparent 70%)`,
-        borderRadius: '50%', zIndex: 0
-      }} />
-
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <Grid container spacing={6} alignItems="center">
+    <section className="pt-8 pb-6 sm:min-h-screen sm:flex sm:items-center sm:py-16 md:py-20 relative overflow-hidden" style={{ backgroundColor: '#FAF6F8' }}>
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center">
           {/* Left Column */}
-          <Grid item xs={12} md={7}>
-            <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-              <Kicker color={theme.palette.primary.main} className="mb-4">SPECIAL PROMOTIONS</Kicker>
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="text-left"
+          >
+            <div className="flex items-center gap-2 mb-2.5 sm:mb-3">
+              <span className="w-5 h-0.5 rounded-full" style={{ backgroundColor: '#534360' }} />
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest" style={{ color: '#534360' }}>
+                Special Promotions
+              </span>
+            </div>
 
-              <h2 className="text-3xl md:text-4xl lg:text-[2.75rem] font-semibold mb-6 text-gray-900" style={{ lineHeight: '1.2' }}>
-                Have a Coupon Code?<br className="hidden lg:block" />
-                <span style={{ color: theme.palette.primary.main }}>Save on Every Plan!</span>
-              </h2>
-              <Typography sx={{ color: '#64748b', mb: 5, fontSize: '1rem', lineHeight: 1.6 }}>
-                Whether you're starting small or scaling up, our promotional discounts apply across all tiers to help you unlock maximum value.
-              </Typography>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4" style={{ lineHeight: '1.2', color: '#1A161D' }}>
+              Have a Coupon Code?<br />
+              <span style={{ color: '#534360' }}>Save on Every Plan!</span>
+            </h2>
+            <p className="text-xs sm:text-sm md:text-base mb-6 sm:mb-8 leading-relaxed max-w-xl" style={{ color: '#554E5A' }}>
+              Whether you're starting small or scaling up, our promotional discounts apply across all tiers to help you unlock maximum value.
+            </p>
 
-              <List sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {[
-                  { title: 'Available on All Plans', desc: 'From our Basic starter plan to fully customized Enterprise solutions, coupons apply to all options.' },
-                  { title: 'Stackable with Discounts', desc: 'Our promo codes can be combined with existing annual billing discounts for maximum savings.' },
-                  { title: 'Simple One-Click Activation', desc: 'Just enter your promo code at the checkout page. The discount updates your payment amount instantly.' },
-                ].map((point, index) => (
-                  <ListItem key={index} disableGutters sx={{ alignItems: 'flex-start', py: 0 }}>
-                    <ListItemIcon sx={{ minWidth: 32, mt: 0.5 }}>
-                      <Box sx={{
-                        width: 24, height: 24, borderRadius: '50%',
-                        background: alpha(theme.palette.primary.main, 0.1),
-                        display: 'flex', alignItems: 'center', justifyContent: 'center'
-                      }}>
-                        <FaCheck style={{ color: theme.palette.primary.main, fontSize: 12 }} />
-                      </Box>
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={point.title}
-                      secondary={point.desc}
-                      primaryTypographyProps={{ sx: { fontSize: '1rem', fontWeight: 700, color: 'text.primary', mb: 0.5 } }}
-                      secondaryTypographyProps={{ sx: { fontSize: '0.9rem', color: 'text.secondary', lineHeight: 1.4 } }}
-                    />
-                  </ListItem>
-                ))}
-              </List>
-            </motion.div>
-          </Grid>
+            <ul className="space-y-4 sm:space-y-5 p-0 m-0 list-none">
+              {couponPoints.map((point, index) => (
+                <li key={index} className="flex items-start gap-3.5">
+                  <div
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                    style={{ backgroundColor: '#EDE6EA', color: '#534360' }}
+                  >
+                    {point.icon}
+                  </div>
+                  <div>
+                    <h4 className="text-sm sm:text-base font-bold mb-0.5" style={{ color: '#1A161D' }}>
+                      {point.title}
+                    </h4>
+                    <p className="mb-0 text-xs sm:text-sm leading-relaxed" style={{ color: '#554E5A' }}>
+                      {point.desc}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
 
           {/* Right Column */}
-          <Grid item xs={12} md={5}>
-            <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.2 }}>
-              <Card sx={{
-                p: { xs: 4, md: 5 },
-                borderRadius: 4,
-                boxShadow: '0 20px 40px rgba(0,0,0,0.06)',
-                textAlign: 'center',
-                background: '#f0f8ff',
-                border: 'none',
-                position: 'relative',
-                overflow: 'visible'
-              }}>
-                <Box sx={{ position: 'absolute', top: -15, left: '50%', transform: 'translateX(-50%)' }}>
-                  <Chip
-                    label="ACTIVE OFFER"
-                    sx={{
-                      backgroundColor: theme.palette.primary.main,
-                      color: 'white',
-                      fontWeight: 700,
-                      fontSize: '0.75rem',
-                      px: 1,
-                      boxShadow: `0 4px 10px ${alpha(theme.palette.primary.main, 0.3)}`
-                    }}
-                  />
-                </Box>
-
-                <Typography sx={{ color: '#ff6b6b', fontWeight: 700, mb: 1, mt: 2, fontSize: '1rem', letterSpacing: 1 }}>
-                  WELCOME OFFER
-                </Typography>
-                <Typography variant="h3" sx={{ fontWeight: 800, mb: 2, color: '#1e293b', fontSize: { xs: '2.5rem', md: '3rem' } }}>
-                  10% OFF
-                </Typography>
-                <Typography sx={{ color: '#64748b', mb: 4, fontSize: '0.95rem', lineHeight: 1.6, fontWeight: 500 }}>
-                  Apply on any plan checkout!<br />Limited time offer.
-                </Typography>
-
-                <Box sx={{
-                  backgroundColor: alpha(theme.palette.primary.main, 0.05),
-                  border: `2px dashed ${alpha(theme.palette.primary.main, 0.3)}`,
-                  borderRadius: 2,
-                  p: 2,
-                  mb: 3
-                }}>
-                  <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 600, mb: 1, letterSpacing: 1 }}>
-                    YOUR PROMO CODE
-                  </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: theme.palette.primary.main, letterSpacing: 3, fontFamily: 'monospace' }}>
-                    {promoCode}
-                  </Typography>
-                </Box>
-
-                <motion.button
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={handleCopy}
-                  className="w-full text-white font-bold text-base py-3.5 rounded-md flex items-center justify-center gap-2 transition-shadow duration-300"
+          <motion.div
+            ref={cardRef}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.15 }}
+          >
+            <div
+              className="relative text-center"
+              style={{ filter: 'drop-shadow(0 14px 28px rgba(26, 22, 29, 0.18))' }}
+            >
+              {/* Top Half of Coupon Card */}
+              <motion.div
+                animate={isCut ? { y: -12, rotate: -1.5 } : { y: 0, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 18 }}
+                style={{
+                  WebkitMaskImage:
+                    'radial-gradient(circle 12px at 0 100%, transparent 12px, #000 12.5px), radial-gradient(circle 12px at 100% 100%, transparent 12px, #000 12.5px)',
+                  WebkitMaskSize: '51% 100%, 51% 100%',
+                  WebkitMaskPosition: 'left top, right top',
+                  WebkitMaskRepeat: 'no-repeat, no-repeat',
+                  maskImage:
+                    'radial-gradient(circle 12px at 0 100%, transparent 12px, #000 12.5px), radial-gradient(circle 12px at 100% 100%, transparent 12px, #000 12.5px)',
+                  maskSize: '51% 100%, 51% 100%',
+                  maskPosition: 'left top, right top',
+                  maskRepeat: 'no-repeat, no-repeat',
+                }}
+              >
+                <div
+                  className="relative rounded-t-2xl px-7 pt-6 pb-4 sm:px-9 sm:pt-8 sm:pb-5 overflow-hidden"
                   style={{
-                    background: copied ? '#10b981' : `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-                    boxShadow: copied ? '0 10px 25px -8px rgba(16, 185, 129, 0.6)' : `0 10px 25px -8px ${alpha(theme.palette.primary.main, 0.6)}`,
+                    background: 'linear-gradient(135deg, #534360 0%, #3F3349 100%)',
+                    borderTop: '1px solid rgba(206, 167, 44, 0.45)',
+                    borderBottom: '2px dashed rgba(206, 167, 44, 0.5)',
+                    WebkitMaskImage:
+                      'radial-gradient(circle 4.5px at 0 9px, transparent 4.5px, #000 5px), radial-gradient(circle 4.5px at 100% 9px, transparent 4.5px, #000 5px)',
+                    WebkitMaskSize: '51% 18px, 51% 18px',
+                    WebkitMaskPosition: 'left top, right top',
+                    WebkitMaskRepeat: 'repeat-y, repeat-y',
+                    maskImage:
+                      'radial-gradient(circle 4.5px at 0 9px, transparent 4.5px, #000 5px), radial-gradient(circle 4.5px at 100% 9px, transparent 4.5px, #000 5px)',
+                    maskSize: '51% 18px, 51% 18px',
+                    maskPosition: 'left top, right top',
+                    maskRepeat: 'repeat-y, repeat-y',
                   }}
                 >
-                  {copied ? 'Code Copied!' : 'Copy Code'}
+                  <div className="mb-3">
+                    <span
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold"
+                      style={{ backgroundColor: '#CEA72C', color: '#1A161D' }}
+                    >
+                      <FaTag size={10} />
+                      <span>Limited Offer</span>
+                    </span>
+                  </div>
+
+                  <div className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: '#EDD3FA' }}>
+                    WELCOME OFFER
+                  </div>
+
+                  <div className="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight tabular-nums" style={{ color: '#CEA72C' }}>
+                    {discount}% OFF
+                  </div>
+
+                  <p className="mb-0 text-xs sm:text-sm leading-relaxed" style={{ color: '#EDD3FA' }}>
+                    Apply on any plan at checkout! Limited time offer.
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Bottom Half of Coupon Card */}
+              <motion.div
+                animate={isCut ? { y: 12, rotate: 1.5 } : { y: 0, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 18 }}
+                style={{
+                  WebkitMaskImage:
+                    'radial-gradient(circle 12px at 0 0, transparent 12px, #000 12.5px), radial-gradient(circle 12px at 100% 0, transparent 12px, #000 12.5px)',
+                  WebkitMaskSize: '51% 100%, 51% 100%',
+                  WebkitMaskPosition: 'left top, right top',
+                  WebkitMaskRepeat: 'no-repeat, no-repeat',
+                  maskImage:
+                    'radial-gradient(circle 12px at 0 0, transparent 12px, #000 12.5px), radial-gradient(circle 12px at 100% 0, transparent 12px, #000 12.5px)',
+                  maskSize: '51% 100%, 51% 100%',
+                  maskPosition: 'left top, right top',
+                  maskRepeat: 'no-repeat, no-repeat',
+                }}
+              >
+                <div
+                  className="relative rounded-b-2xl px-7 pt-4 pb-6 sm:px-9 sm:pt-5 sm:pb-8 overflow-hidden"
+                  style={{
+                    background: 'linear-gradient(135deg, #3F3349 0%, #2D2A2E 100%)',
+                    borderBottom: '1px solid rgba(206, 167, 44, 0.45)',
+                    WebkitMaskImage:
+                      'radial-gradient(circle 4.5px at 0 9px, transparent 4.5px, #000 5px), radial-gradient(circle 4.5px at 100% 9px, transparent 4.5px, #000 5px)',
+                    WebkitMaskSize: '51% 18px, 51% 18px',
+                    WebkitMaskPosition: 'left top, right top',
+                    WebkitMaskRepeat: 'repeat-y, repeat-y',
+                    maskImage:
+                      'radial-gradient(circle 4.5px at 0 9px, transparent 4.5px, #000 5px), radial-gradient(circle 4.5px at 100% 9px, transparent 4.5px, #000 5px)',
+                    maskSize: '51% 18px, 51% 18px',
+                    maskPosition: 'left top, right top',
+                    maskRepeat: 'repeat-y, repeat-y',
+                  }}
+                >
+
+                <div
+                  className="rounded-2xl p-3.5 mb-3"
+                  style={{
+                    backgroundColor: 'rgba(26, 22, 29, 0.55)',
+                    border: '1px dashed rgba(206, 167, 44, 0.45)',
+                  }}
+                >
+                  <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#EDD3FA' }}>
+                    YOUR PROMO CODE
+                  </div>
+                  <div className="text-xl sm:text-2xl font-bold tracking-widest font-mono" style={{ color: '#FFFFFF' }}>
+                    {promoCode}
+                  </div>
+                </div>
+
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleCopy}
+                  className="w-full font-semibold text-sm py-3 rounded-full flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-md"
+                  style={{
+                    backgroundColor: copied ? '#10b981' : '#CEA72C',
+                    color: copied ? '#FFFFFF' : '#1A161D',
+                  }}
+                >
+                  <FaCopy size={13} />
+                  <span>{copied ? 'Code Copied!' : 'Copy Code'}</span>
                 </motion.button>
-              </Card>
-            </motion.div>
-          </Grid>
-        </Grid>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -324,7 +549,9 @@ const Pricing = () => {
 
   const subscriptionPlans = [
     ...availablePlans.map((plan) => {
-      let parsedFeatures = plan.features || [];
+      let parsedFeatures = Array.isArray(plan.points) && plan.points.length > 0
+        ? plan.points
+        : (plan.features || []);
       if ((!parsedFeatures || parsedFeatures.length === 0) && plan.description) {
         const parts = plan.description.split(/\s-\s|-\s/);
         parsedFeatures = parts.map(p => p.trim()).filter(Boolean);
@@ -340,6 +567,7 @@ const Pricing = () => {
         features: parsedFeatures,
         limitations: plan.limitations || [],
         popular: plan.popular || plan.name?.toLowerCase().includes('growth') || plan.name?.toLowerCase().includes('pro') || false,
+        isRecommended: Boolean(plan.isRecommended),
         color: getPlanColor(plan.name),
         gradient: getPlanGradient(plan.name),
         maxUsers: plan.maxUsers || 10,
@@ -363,6 +591,7 @@ const Pricing = () => {
       ],
       limitations: [],
       popular: false,
+      isRecommended: false,
       color: '#9c27b0',
       gradient: 'linear-gradient(135deg, #9c27b0, #ab47bc)',
       maxUsers: 'Custom',
@@ -509,128 +738,168 @@ const Pricing = () => {
   };
 
   const renderPlanCard = (plan, index) => {
-    const isPopular = plan.popular;
+    const isRecommended = Boolean(plan.isRecommended);
+    const isPopular = Boolean(plan.popular || plan.name?.toLowerCase().includes('standard'));
     const isCustom = plan.isCustom;
+    const cardBg = isCustom ? '#282628' : '#534360';
+    const cardBorder = isCustom
+      ? '1px solid rgba(255, 255, 255, 0.1)'
+      : '1.5px solid #CEA72C';
+    const titleColor = '#FFFFFF';
+    const priceColor = '#CEA72C';
+    const subColor = '#EDD3FA';
+    const checkColor = '#CEA72C';
+    const featureColor = '#FFFFFF';
+    const btnBg = '#CEA72C';
+    const btnText = '#1A161D';
 
     return (
-      <Box key={plan.id || index} sx={{ width: { xs: '100%', sm: '48%', lg: '24%' }, maxWidth: 340, display: 'flex', mt: isPopular && !isMobile ? -2 : 0, mb: isPopular && !isMobile ? -2 : 0 }}>
+      <div
+        key={plan.id || index}
+        className={`w-full sm:w-[48%] lg:w-[23.5%] ${isCustom ? 'lg:w-[32%] max-w-md' : 'max-w-sm'} flex`}
+      >
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: index * 0.1 }}
-          style={{ width: '100%', height: '100%' }}
+          transition={{ duration: 0.45, delay: index * 0.08 }}
+          className="w-full flex"
         >
-          <Card
-            elevation={isPopular ? 10 : 2}
-            sx={{
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              borderRadius: 3,
-              overflow: 'visible',
-              position: 'relative',
-              background: isPopular ? theme.palette.primary.main : '#ffffff',
-              color: isPopular ? '#ffffff' : 'text.primary',
-              p: { xs: 3, sm: 4, md: 5 },
-              transition: 'all 0.3s ease',
-              boxShadow: isPopular ? '0 20px 40px rgba(37, 99, 235, 0.2)' : '0 10px 30px rgba(0,0,0,0.03)',
+          <div
+            className={`relative overflow-hidden w-full rounded-2xl p-4 sm:p-6 flex flex-col justify-between transition-all duration-300 ${isPopular || isRecommended ? 'shadow-xl' : 'shadow-sm hover:shadow-md'}`}
+            style={{
+              backgroundColor: cardBg,
+              border: cardBorder,
             }}
           >
-            {isPopular && (
-              <Box sx={{ position: 'absolute', top: 20, right: 20 }}>
-                <Chip
-                  label="Most Popular"
-                  size="small"
-                  sx={{
-                    backgroundColor: '#f59e0b', // Amber for contrast against blue
-                    color: 'white',
-                    fontWeight: 600,
-                    fontSize: '0.75rem',
-                    borderRadius: 1,
-                    height: 24,
-                  }}
-                />
-              </Box>
+            {isRecommended && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 20,
+                  right: -36,
+                  zIndex: 10,
+                  background: 'linear-gradient(135deg, #CEA72C 0%, #a88416 100%)',
+                  color: '#1A161D',
+                  fontWeight: 800,
+                  fontSize: '0.52rem',
+                  padding: '4px 8px',
+                  transform: 'rotate(45deg)',
+                  boxShadow: '0 2px 8px rgba(206, 167, 44, 0.45)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.6px',
+                  width: '140px',
+                  textAlign: 'center',
+                  pointerEvents: 'none',
+                }}
+              >
+                RECOMMENDED
+              </div>
             )}
+            <div>
+              {/* Mobile Top Row (Title + Pill on Left, Price on Right) */}
+              <div className={`flex sm:hidden items-center justify-between gap-2 mb-2.5 ${isRecommended ? 'pr-10' : ''}`}>
+                <div className="flex items-center gap-2 min-w-0">
+                  <h3 className="text-sm font-bold m-0 truncate" style={{ color: titleColor }}>
+                    {plan.name}
+                  </h3>
+                  {!isRecommended && isPopular && (
+                    <span
+                      className="px-2 py-0.5 rounded-full text-[10px] font-semibold flex-shrink-0"
+                      style={{ backgroundColor: '#CEA72C', color: '#1A161D' }}
+                    >
+                      Popular
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-baseline flex-shrink-0">
+                  <span className="text-lg font-bold" style={{ color: priceColor }}>
+                    {isCustom ? 'Custom' : `₹${getPrice(plan)}`}
+                  </span>
+                  {!isCustom && (
+                    <span className="text-[11px] ml-0.5" style={{ color: subColor }}>
+                      /{billingCycle === 'monthly' ? 'mo' : 'yr'}
+                    </span>
+                  )}
+                </div>
+              </div>
 
-            <Typography variant="h6" sx={{ fontWeight: 600, mb: 2, fontSize: '1.1rem' }}>
-              {plan.name}
-            </Typography>
+              {/* Desktop Header (Title + Pill) */}
+              <div className={`hidden sm:flex items-center justify-between gap-2 mb-2 ${isRecommended ? 'pr-8' : ''}`}>
+                <h3 className="text-base font-bold m-0" style={{ color: titleColor }}>
+                  {plan.name}
+                </h3>
+                {!isRecommended && isPopular && (
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                    style={{ backgroundColor: '#CEA72C', color: '#1A161D' }}
+                  >
+                    Popular
+                  </span>
+                )}
+                {isCustom && (
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                    style={{ backgroundColor: 'rgba(237, 211, 250, 0.14)', color: '#EDD3FA' }}
+                  >
+                    Scale
+                  </span>
+                )}
+              </div>
 
-            <Box sx={{ display: 'flex', alignItems: 'baseline', mb: 1 }}>
-              <Typography component="span" sx={{ fontSize: '2.5rem', fontWeight: 700 }}>
-                {plan.isCustom ? 'Custom' : `₹${getPrice(plan)}`}
-              </Typography>
-              {!plan.isCustom && (
-                <Typography component="span" sx={{ fontSize: '0.9rem', ml: 1, opacity: 0.8, fontWeight: 500 }}>
-                  /{billingCycle === 'monthly' ? 'Month' : 'Year'}
-                </Typography>
+              {/* Desktop Price */}
+              <div className="hidden sm:flex items-baseline mb-3">
+                <span className="text-3xl font-bold leading-none" style={{ color: priceColor }}>
+                  {isCustom ? 'Custom' : `₹${getPrice(plan)}`}
+                </span>
+                {!isCustom && (
+                  <span className="text-xs font-medium ml-1" style={{ color: subColor }}>
+                    /{billingCycle === 'monthly' ? 'Month' : 'Year'}
+                  </span>
+                )}
+              </div>
+
+              {/* Custom Description */}
+              {isCustom && (
+                <p className="text-xs leading-relaxed mb-3 sm:mb-4" style={{ color: subColor }}>
+                  {renderDescription(plan.description)}
+                </p>
               )}
-            </Box>
 
-            <Typography variant="body2" sx={{ opacity: 0.8, mb: 4, minHeight: 20 }}>
-              {!plan.isCustom ? '' : renderDescription(plan.description)}
-            </Typography>
+              {/* Subtle Divider (Desktop) */}
+              <div
+                className="hidden sm:block my-4"
+                style={{
+                  borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+                }}
+              />
 
-            <Box sx={{ flexGrow: 1, mb: 4 }}>
-              <List sx={{ '& .MuiListItem-root': { px: 0, py: 1.5 } }}>
-                {plan.features.map((feature, i) => (
-                  <ListItem key={i} disableGutters>
-                    <ListItemIcon sx={{ minWidth: 32, mt: 0 }}>
-                      <Box sx={{
-                        width: 20, height: 20, borderRadius: '50%',
-                        backgroundColor: isPopular ? '#ffffff' : '#ff6b6b',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center'
-                      }}>
-                        <FaCheck style={{ color: isPopular ? theme.palette.primary.main : '#ffffff', fontSize: 10 }} />
-                      </Box>
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={feature}
-                      primaryTypographyProps={{ sx: { fontSize: '0.9rem', fontWeight: 500 } }}
-                    />
-                  </ListItem>
-                ))}
-                {plan.limitations?.map((lim, i) => (
-                  <ListItem key={`lim-${i}`} disableGutters sx={{ opacity: isPopular ? 0.6 : 0.4 }}>
-                    <ListItemIcon sx={{ minWidth: 32, mt: 0 }}>
-                      <Box sx={{
-                        width: 20, height: 20, borderRadius: '50%',
-                        backgroundColor: isPopular ? 'rgba(255,255,255,0.2)' : '#e5e7eb',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center'
-                      }}>
-                        <FaCheck style={{ color: isPopular ? 'rgba(255,255,255,0.5)' : '#9ca3af', fontSize: 10 }} />
-                      </Box>
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={lim}
-                      primaryTypographyProps={{ sx: { fontSize: '0.9rem', fontWeight: 500 } }}
-                    />
-                  </ListItem>
-                ))}
-              </List>
-            </Box>
+              {/* Features List */}
+              <AutoScrollFeatures
+                features={plan.features}
+                limitations={plan.limitations}
+                checkColor={checkColor}
+                featureColor={featureColor}
+                subColor={subColor}
+                isDark
+              />
+            </div>
 
             <motion.button
-              whileHover={{ scale: 1.03, y: -2 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => handleSelectPlan(plan)}
-              className="w-full font-bold text-base py-3.5 rounded-md flex items-center justify-center gap-2 transition-all duration-300"
+              className="w-full font-semibold text-xs sm:text-sm py-2.5 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer"
               style={{
-                color: 'white',
-                background: isPopular
-                  ? 'rgba(255,255,255,0.1)'
-                  : `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-                boxShadow: isPopular ? 'none' : `0 10px 25px -8px ${alpha(theme.palette.primary.main, 0.6)}`,
-                border: isPopular ? '1px solid rgba(255,255,255,0.5)' : 'none'
+                backgroundColor: btnBg,
+                color: btnText,
               }}
             >
               Get Started
             </motion.button>
-          </Card>
+          </div>
         </motion.div>
-      </Box>
+      </div>
     );
   };
 
@@ -644,9 +913,21 @@ const Pricing = () => {
 
   return (
     <ThemeProvider theme={theme}>
-      <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ backgroundColor: '#f0f8ff' }}>
+      <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ backgroundColor: '#FAF6F8' }}>
+        <style>{`
+          .tf-plan-scroll::-webkit-scrollbar,
+          .tf-plan-scroll-dark::-webkit-scrollbar { width: 4px; }
+          .tf-plan-scroll::-webkit-scrollbar-button,
+          .tf-plan-scroll-dark::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+          .tf-plan-scroll::-webkit-scrollbar-track { background: rgba(83, 67, 96, 0.08); border-radius: 9999px; }
+          .tf-plan-scroll::-webkit-scrollbar-thumb { background: rgba(83, 67, 96, 0.35); border-radius: 9999px; }
+          .tf-plan-scroll::-webkit-scrollbar-thumb:hover { background: #534360; }
+          .tf-plan-scroll-dark::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.08); border-radius: 9999px; }
+          .tf-plan-scroll-dark::-webkit-scrollbar-thumb { background: rgba(206, 167, 44, 0.55); border-radius: 9999px; }
+          .tf-plan-scroll-dark::-webkit-scrollbar-thumb:hover { background: #CEA72C; }
+        `}</style>
         <Header />
-        <section className="relative overflow-hidden pt-32 pb-8 md:pt-40 md:pb-12">
+        <section className="relative overflow-hidden pt-24 pb-6 sm:pt-32 sm:pb-10">
           <div className="container-custom relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 24 }}
@@ -654,49 +935,57 @@ const Pricing = () => {
               transition={{ duration: 0.7 }}
               className="text-center max-w-4xl mx-auto"
             >
-              {/* Decorative Arrow SVG */}
-              <Box sx={{ position: 'absolute', top: -40, left: '20%', display: { xs: 'none', md: 'block' } }}>
-                <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M90 10 C 60 0, 30 20, 20 60 C 15 80, 40 90, 50 70 C 60 50, 40 30, 20 40" stroke="#a5b4fc" strokeWidth="2" strokeDasharray="4 4" fill="none" />
-                </svg>
-              </Box>
+              <div className="sm:hidden text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#534360' }}>
+                Our Best Features
+              </div>
+              <div className="hidden sm:block mb-3">
+                <Kicker color="#534360" center>Our Best Features</Kicker>
+              </div>
 
-              <Kicker color={theme.palette.primary.main} center className="mb-4">Our Best Features</Kicker>
+              <h1 className="text-3xl sm:text-4xl md:text-[3rem] font-bold mb-3 sm:mb-4" style={{ color: '#1A161D', lineHeight: 1.2 }}>
+                Choose Your
+                <span className="block mt-1">
+                  <span style={{ color: '#534360', borderBottom: '3px solid #CEA72C', paddingBottom: '2px' }}>
+                    Simple Pricing
+                  </span>{' '}
+                  Plan
+                </span>
+              </h1>
 
-              <Typography variant="h2" sx={{ color: '#1e293b', fontWeight: 800, fontSize: { xs: '2.5rem', md: '3.5rem' }, mb: 4 }}>
-                Choose Your <span style={{ position: 'relative' }}>
-                  Simple
-                  <svg style={{ position: 'absolute', bottom: -10, left: 0, width: '100%', height: '12px' }} viewBox="0 0 100 12" preserveAspectRatio="none">
-                    <path d="M0,8 Q25,2 50,8 T100,8" stroke={theme.palette.primary.main} strokeWidth="4" fill="none" strokeLinecap="round" />
-                  </svg>
-                </span> Pricing Plan
-              </Typography>
-
-              <Typography variant="body1" sx={{ color: '#64748b', fontSize: '1.1rem', maxWidth: '700px', mx: 'auto', mb: 2, lineHeight: 1.6 }}>
-                Find the perfect plan for your team. From basic tracking to enterprise-grade analytics, our transparent pricing scales with your business.
-              </Typography>
+              <p className="text-xs sm:text-sm md:text-base max-w-xl mx-auto mb-2.5 sm:mb-5 leading-relaxed" style={{ color: '#554E5A' }}>
+                <span className="sm:hidden">Transparent pricing that scales with your field team, from basic tracking to enterprise analytics.</span>
+                <span className="hidden sm:inline">Find the perfect plan for your team. From basic tracking to enterprise-grade analytics, our transparent pricing scales with your business.</span>
+              </p>
 
               {/* Base Price Banner */}
-              {basePriceData && basePriceData.currentPrice && (
-                <Box sx={{ mt: 3, mb: { xs: 4, md: 5 }, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 1.5 }}>
-                  <Chip
-                    label={`Base price starting at ₹${basePriceData.currentPrice} / user`}
-                    sx={{
-                      bgcolor: alpha(theme.palette.primary.main, 0.1),
-                      color: theme.palette.primary.main,
-                      fontWeight: 700,
-                      fontSize: '0.95rem',
-                      py: 2.5,
-                      px: 1.5,
-                      borderRadius: 2
-                    }}
+              {loading ? (
+                <div className="flex justify-center items-center mb-2 sm:mb-6">
+                  <Skeleton
+                    variant="rounded"
+                    width={240}
+                    height={34}
+                    sx={{ borderRadius: '9999px', bgcolor: 'rgba(83, 67, 96, 0.12)' }}
                   />
-                  {basePriceData.previousPrice && basePriceData.previousPrice > basePriceData.currentPrice && (
-                    <Typography sx={{ textDecoration: 'line-through', color: '#94a3b8', fontWeight: 600, fontSize: '1rem' }}>
-                      ₹{basePriceData.previousPrice}
-                    </Typography>
-                  )}
-                </Box>
+                </div>
+              ) : (
+                basePriceData && basePriceData.currentPrice && (
+                  <div className="flex justify-center items-center mb-2 sm:mb-6">
+                    <div
+                      className="inline-flex items-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 rounded-full bg-white shadow-sm"
+                      style={{ border: '1px solid rgba(83, 67, 96, 0.15)' }}
+                    >
+                      <span className="text-xs sm:text-[13px] font-semibold" style={{ color: '#1A161D' }}>
+                        <span className="sm:hidden">Starting at ₹{basePriceData.currentPrice} / user</span>
+                        <span className="hidden sm:inline">Base price starting at ₹{basePriceData.currentPrice} / user</span>
+                      </span>
+                      {basePriceData.previousPrice && basePriceData.previousPrice > basePriceData.currentPrice && (
+                        <span className="text-xs font-medium line-through" style={{ color: '#7A7280' }}>
+                          ₹{basePriceData.previousPrice}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
               )}
 
               {/* Monthly / Yearly Toggle - hidden to match mockup but functionality retained */}
@@ -722,12 +1011,16 @@ const Pricing = () => {
           </div>
         </section>
 
-        <section className="pb-20">
-          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'stretch', gap: { xs: 4, md: 2 } }}>
+        <section className="pb-14 sm:pb-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap justify-center items-stretch gap-4 sm:gap-5">
               {loading ? (
                 <>
-                  <PlanCardSkeleton /><PlanCardSkeleton /><PlanCardSkeleton />
+                  <PlanCardSkeleton />
+                  <PlanCardSkeleton />
+                  <PlanCardSkeleton />
+                  <PlanCardSkeleton />
+                  <PlanCardSkeleton isCustom />
                 </>
               ) : subscriptionPlans.length > 0 ? (
                 subscriptionPlans.map((plan, index) => renderPlanCard(plan, index))
@@ -738,25 +1031,52 @@ const Pricing = () => {
                   <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Please check back later for our pricing plans.</Typography>
                 </Paper>
               )}
-            </Box>
+            </div>
           </div>
         </section>
 
         <CouponSection theme={theme} />
 
-        <section className="py-20 md:py-28" style={{ backgroundColor: alpha(theme.palette.primary.main, 0.02) }}>
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="text-center mb-16">
-              <Kicker color={theme.palette.primary.main} center className="mb-3">Frequently Asked Questions</Kicker>
-              <Typography variant="h2" sx={{ color: '#1a1a1a', fontWeight: 700, mb: 3, letterSpacing: '-0.02em', fontSize: { xs: '2rem', md: '2.8rem' } }}>
-                We're Here to Answer<br />All Your Questions.
-              </Typography>
-              <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: '600px', mx: 'auto', fontSize: '1.05rem', lineHeight: 1.6 }}>
-                Got questions about our pricing, features, or setup? We're here to help you make the best decision for your field operations.
-              </Typography>
+        <section
+          className="pt-6 pb-8 sm:min-h-screen sm:flex sm:items-center sm:justify-center sm:py-12"
+          style={{ backgroundColor: '#FAF6F8' }}
+        >
+          <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="text-center mb-6 sm:mb-10"
+            >
+              <div className="flex items-center justify-center gap-2.5 mb-2.5 sm:mb-3">
+                <span className="hidden sm:block w-5 h-0.5 rounded-full" style={{ backgroundColor: '#534360' }} />
+                <span
+                  className="text-[11px] sm:text-xs font-bold uppercase tracking-widest"
+                  style={{ color: '#534360' }}
+                >
+                  Frequently Asked Questions
+                </span>
+                <span className="hidden sm:block w-5 h-0.5 rounded-full" style={{ backgroundColor: '#534360' }} />
+              </div>
+
+              <h2
+                className="text-2xl sm:text-3xl md:text-[38px] font-bold tracking-tight leading-tight mb-0 sm:mb-4"
+                style={{ color: '#1A161D' }}
+              >
+                We&apos;re Here to Answer <br className="sm:hidden" />
+                All Your Questions.
+              </h2>
+
+              <p
+                className="hidden sm:block mb-0 max-w-xl mx-auto text-sm sm:text-base leading-relaxed"
+                style={{ color: '#554E5A' }}
+              >
+                Got questions about our pricing, features, or setup? We&apos;re here to help you make the best decision for your field operations.
+              </p>
             </motion.div>
 
-            <div className="space-y-4 max-w-4xl mx-auto">
+            <div className="space-y-3 sm:space-y-3.5 max-w-4xl mx-auto">
               {faqs.map((faq, index) => {
                 const isExpanded = expandedFaq === index;
                 return (
@@ -767,137 +1087,291 @@ const Pricing = () => {
                     elevation={0}
                     disableGutters
                     sx={{
-                      borderRadius: '8px !important',
-                      backgroundColor: isExpanded ? 'transparent' : 'white',
-                      transition: 'all 0.3s ease',
+                      borderRadius: '16px !important',
+                      backgroundColor: '#FFFFFF',
+                      border: isExpanded ? '1px solid #534360' : '1px solid #E8DFE4',
+                      overflow: 'hidden',
+                      transition: 'all 0.25s ease',
                       '&:before': { display: 'none' },
-                      boxShadow: isExpanded ? 'none' : `0 4px 15px rgba(0,0,0,0.02)`,
+                      boxShadow: '0 2px 10px rgba(26, 22, 29, 0.03)',
                     }}
                   >
                     <AccordionSummary
-                      expandIcon={isExpanded ? <RemoveIcon sx={{ color: 'white' }} /> : <AddIcon sx={{ color: '#1a1a1a' }} />}
+                      expandIcon={
+                        isExpanded ? (
+                          <RemoveIcon sx={{ color: '#FFFFFF', fontSize: 20 }} />
+                        ) : (
+                          <AddIcon sx={{ color: '#1A161D', fontSize: 20 }} />
+                        )
+                      }
                       sx={{
-                        px: 3,
-                        py: 1.5,
-                        borderRadius: '8px',
-                        backgroundColor: isExpanded ? theme.palette.primary.main : 'white',
-                        transition: 'background-color 0.3s ease',
-                        '& .MuiAccordionSummary-content': { margin: '0 !important' }
+                        px: { xs: 2.5, sm: 3.5 },
+                        py: { xs: 1.35, sm: 1.65 },
+                        backgroundColor: isExpanded ? '#534360' : '#FFFFFF',
+                        transition: 'background-color 0.25s ease',
+                        '& .MuiAccordionSummary-content': { margin: '0 !important' },
                       }}
                     >
-                      <Typography sx={{ fontWeight: 600, color: isExpanded ? 'white' : 'text.primary', fontSize: '1.05rem' }}>{faq.question}</Typography>
+                      <Typography
+                        sx={{
+                          fontWeight: 500,
+                          color: isExpanded ? '#FFFFFF' : '#1A161D',
+                          fontSize: { xs: '0.92rem', sm: '1rem' },
+                        }}
+                      >
+                        {faq.question}
+                      </Typography>
                     </AccordionSummary>
-                    <AccordionDetails sx={{ px: 3, pb: 4, pt: 3, backgroundColor: 'transparent' }}>
-                      <Typography sx={{ color: 'text.secondary', fontSize: '1rem', lineHeight: 1.8 }}>{faq.answer}</Typography>
+                    <AccordionDetails sx={{ px: { xs: 2.5, sm: 3.5 }, py: 2.5, backgroundColor: '#FFFFFF' }}>
+                      <Typography sx={{ color: '#554E5A', fontSize: { xs: '0.88rem', sm: '0.95rem' }, lineHeight: 1.7 }}>
+                        {faq.answer}
+                      </Typography>
                     </AccordionDetails>
                   </Accordion>
                 );
               })}
             </div>
-
-
           </div>
         </section>
 
         {/* Custom Plan Edit Modal */}
-        <Dialog open={customPlanModalOpen} onClose={() => setCustomPlanModalOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 4, overflow: "hidden" } }}>
-          <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1, pt: 3, px: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Box sx={{ width: 48, height: 48, borderRadius: '50%', bgcolor: alpha(theme.palette.primary.main, 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <BuildIcon sx={{ color: theme.palette.primary.main }} />
+        <Dialog
+          open={customPlanModalOpen}
+          onClose={() => setCustomPlanModalOpen(false)}
+          maxWidth="xs"
+          fullWidth
+          PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden', bgcolor: '#FFFFFF' } }}
+        >
+          <DialogTitle
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              py: 2.25,
+              px: 3,
+              bgcolor: '#534360',
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75 }}>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 2.5,
+                  bgcolor: '#CEA72C',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <BuildIcon sx={{ color: '#1A161D', fontSize: 20 }} />
               </Box>
               <Box>
-                <Typography variant="h6" fontWeight={700} sx={{ color: '#1a1a1a', fontSize: '1.25rem', letterSpacing: '-0.01em' }}>Edit Custom Plan</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.95rem' }}>Configure your team size and subscription duration</Typography>
+                <Typography variant="h6" fontWeight={700} sx={{ color: '#FFFFFF', fontSize: '1.1rem', lineHeight: 1.25 }}>
+                  Edit Custom Plan
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#EDD3FA', fontSize: '0.8rem', mt: 0.25 }}>
+                  Configure your team size and subscription duration
+                </Typography>
               </Box>
             </Box>
-            <IconButton onClick={() => setCustomPlanModalOpen(false)} sx={{ border: `1px solid ${alpha(theme.palette.divider, 0.8)}`, bgcolor: 'transparent', '&:hover': { bgcolor: alpha(theme.palette.divider, 0.2) } }}>
-              <CloseIcon fontSize="small" sx={{ color: '#1a1a1a' }} />
+            <IconButton
+              onClick={() => setCustomPlanModalOpen(false)}
+              size="small"
+              sx={{
+                bgcolor: 'rgba(255, 255, 255, 0.14)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+                '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.24)' },
+              }}
+            >
+              <CloseIcon fontSize="small" sx={{ color: '#FFFFFF' }} />
             </IconButton>
           </DialogTitle>
 
-          <DialogContent sx={{ p: 3, px: 4 }}>
-            <Grid container spacing={2.5}>
-              <Grid item xs={12} sm={4}>
-                <Typography variant="body2" fontWeight={700} color="#1a1a1a" mb={1}>User Count <span style={{ color: '#ff4d4f' }}>*</span></Typography>
-                <TextField
-                  fullWidth
-                  name="userLimit"
-                  type="number"
-                  value={customPlanData.userLimit}
-                  onChange={handleCustomPlanChange}
-                  size="medium"
-                  InputProps={{
-                    startAdornment: <InputAdornment position="start"><GroupIcon sx={{ color: '#94a3b8' }} fontSize="small" /></InputAdornment>,
-                    inputProps: { min: 1 },
-                    sx: { borderRadius: 2, bgcolor: '#ffffff' }
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={4}>
-                <Typography variant="body2" fontWeight={700} color="#1a1a1a" mb={1}>Duration <span style={{ color: '#ff4d4f' }}>*</span></Typography>
-                <TextField
-                  fullWidth
-                  name="duration"
-                  type="number"
-                  value={customPlanData.duration}
-                  onChange={handleCustomPlanChange}
-                  size="medium"
-                  InputProps={{
-                    startAdornment: <InputAdornment position="start"><CalendarTodayIcon sx={{ color: '#94a3b8' }} fontSize="small" /></InputAdornment>,
-                    inputProps: { min: 1 },
-                    sx: { borderRadius: 2, bgcolor: '#ffffff' }
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} sm={4}>
-                <Typography variant="body2" fontWeight={700} color="#1a1a1a" mb={1}>Duration Unit</Typography>
+          <DialogContent sx={{ pt: 2.5, pb: 1.5, px: 3 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75, mt: 0.5 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
+                <Box>
+                  <Typography variant="body2" fontWeight={700} color="#1A161D" mb={0.75} sx={{ fontSize: '0.8rem' }}>
+                    User Count <span style={{ color: '#ef4444' }}>*</span>
+                  </Typography>
+                  <TextField
+                    fullWidth
+                    name="userLimit"
+                    type="number"
+                    value={customPlanData.userLimit}
+                    onChange={handleCustomPlanChange}
+                    size="small"
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <GroupIcon sx={{ color: '#534360' }} fontSize="small" />
+                        </InputAdornment>
+                      ),
+                      inputProps: { min: 1 },
+                      sx: {
+                        borderRadius: 2.5,
+                        bgcolor: '#FAF7F9',
+                        '& fieldset': { borderColor: 'rgba(83, 67, 96, 0.18)' },
+                        '&:hover fieldset': { borderColor: '#534360' },
+                      },
+                    }}
+                  />
+                </Box>
+
+                <Box>
+                  <Typography variant="body2" fontWeight={700} color="#1A161D" mb={0.75} sx={{ fontSize: '0.8rem' }}>
+                    Duration <span style={{ color: '#ef4444' }}>*</span>
+                  </Typography>
+                  <TextField
+                    fullWidth
+                    name="duration"
+                    type="number"
+                    value={customPlanData.duration}
+                    onChange={handleCustomPlanChange}
+                    size="small"
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <CalendarTodayIcon sx={{ color: '#534360' }} fontSize="small" />
+                        </InputAdornment>
+                      ),
+                      inputProps: { min: 1 },
+                      sx: {
+                        borderRadius: 2.5,
+                        bgcolor: '#FAF7F9',
+                        '& fieldset': { borderColor: 'rgba(83, 67, 96, 0.18)' },
+                        '&:hover fieldset': { borderColor: '#534360' },
+                      },
+                    }}
+                  />
+                </Box>
+              </Box>
+
+              <Box>
+                <Typography variant="body2" fontWeight={700} color="#1A161D" mb={0.75} sx={{ fontSize: '0.8rem' }}>
+                  Duration Unit
+                </Typography>
                 <TextField
                   select
                   fullWidth
                   name="durationUnit"
                   value={customPlanData.durationUnit}
                   onChange={handleCustomPlanChange}
-                  size="medium"
+                  size="small"
                   InputProps={{
-                    startAdornment: <InputAdornment position="start"><CalendarTodayIcon sx={{ color: '#94a3b8' }} fontSize="small" /></InputAdornment>,
-                    sx: { borderRadius: 2, bgcolor: '#ffffff' }
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <CalendarTodayIcon sx={{ color: '#534360' }} fontSize="small" />
+                      </InputAdornment>
+                    ),
+                    sx: {
+                      borderRadius: 2.5,
+                      bgcolor: '#FAF7F9',
+                      '& fieldset': { borderColor: 'rgba(83, 67, 96, 0.18)' },
+                      '&:hover fieldset': { borderColor: '#534360' },
+                    },
                   }}
                 >
                   <MenuItem value="months">months</MenuItem>
                   <MenuItem value="years">years</MenuItem>
                 </TextField>
-              </Grid>
+              </Box>
 
               {customPlanData.userLimit && customPlanData.duration && (
-                <Grid item xs={12} sx={{ mt: 1 }}>
-                  <Box sx={{ p: 3, bgcolor: '#f4f9fd', borderRadius: 3, border: `1px solid ${alpha(theme.palette.primary.main, 0.15)}` }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                      <Typography variant="body1" fontWeight={600} color="text.secondary">Estimated Price:</Typography>
-                      <Chip label="DYNAMIC PRICING" size="small" sx={{ fontWeight: 700, fontSize: '0.75rem', color: theme.palette.primary.main, bgcolor: alpha(theme.palette.primary.main, 0.1), borderRadius: 1.5, px: 0.5 }} />
-                    </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'baseline', mb: 1 }}>
-                      <Typography variant="h3" fontWeight={800} sx={{ color: '#1a1a1a', mr: 1, letterSpacing: '-0.02em' }}>₹{calculateCustomPlanPrice()}</Typography>
-                      <Typography variant="body1" color="text.secondary" fontWeight={500}>/{customPlanData.duration} {customPlanData.durationUnit}</Typography>
-                    </Box>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3, fontSize: '0.95rem' }}>
-                      Based on {customPlanData.userLimit} users × ₹{basePriceData?.currentPrice || 0} (base price) × {customPlanData.duration} {customPlanData.durationUnit}
+                <Box sx={{ mt: 0.5, p: 2.5, bgcolor: '#282628', borderRadius: 3 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+                    <Typography variant="body2" fontWeight={600} sx={{ color: '#FFFFFF' }}>
+                      Estimated Price:
                     </Typography>
-
-                    <Box sx={{ display: 'flex', gap: 2.5, flexWrap: 'wrap' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><CheckCircleIcon sx={{ color: '#ff6b6b', fontSize: 20 }} /><Typography variant="body2" fontWeight={600} color="text.secondary">Flexible user limits</Typography></Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><CheckCircleIcon sx={{ color: '#ff6b6b', fontSize: 20 }} /><Typography variant="body2" fontWeight={600} color="text.secondary">Custom duration settings</Typography></Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><CheckCircleIcon sx={{ color: '#ff6b6b', fontSize: 20 }} /><Typography variant="body2" fontWeight={600} color="text.secondary">Personalized support</Typography></Box>
+                    <Box
+                      sx={{
+                        px: 1.5,
+                        py: 0.4,
+                        borderRadius: '9999px',
+                        bgcolor: '#CEA72C',
+                        color: '#1A161D',
+                        fontWeight: 700,
+                        fontSize: '0.65rem',
+                        letterSpacing: '0.04em',
+                      }}
+                    >
+                      DYNAMIC PRICING
                     </Box>
                   </Box>
-                </Grid>
+
+                  <Box sx={{ display: 'flex', alignItems: 'baseline', mb: 0.75 }}>
+                    <Typography variant="h4" fontWeight={800} sx={{ color: '#CEA72C', mr: 1, letterSpacing: '-0.02em' }}>
+                      ₹{calculateCustomPlanPrice()}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: '#EDD3FA', fontWeight: 500 }}>
+                      /{customPlanData.duration} {customPlanData.durationUnit}
+                    </Typography>
+                  </Box>
+
+                  <Typography variant="caption" sx={{ display: 'block', color: '#EDD3FA', opacity: 0.9, mb: 2, fontSize: '0.75rem' }}>
+                    Based on {customPlanData.userLimit} users × ₹{basePriceData?.currentPrice || 0} (base price) × {customPlanData.duration} {customPlanData.durationUnit}
+                  </Typography>
+
+                  <Box sx={{ borderTop: '1px solid rgba(255, 255, 255, 0.12)', pt: 1.75, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                      <FaCheckCircle size={13} style={{ color: '#CEA72C', flexShrink: 0 }} />
+                      <Typography variant="body2" sx={{ color: '#FFFFFF', fontSize: '0.8rem' }}>Flexible user limits</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                      <FaCheckCircle size={13} style={{ color: '#CEA72C', flexShrink: 0 }} />
+                      <Typography variant="body2" sx={{ color: '#FFFFFF', fontSize: '0.8rem' }}>Custom duration settings</Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                      <FaCheckCircle size={13} style={{ color: '#CEA72C', flexShrink: 0 }} />
+                      <Typography variant="body2" sx={{ color: '#FFFFFF', fontSize: '0.8rem' }}>Personalized support</Typography>
+                    </Box>
+                  </Box>
+                </Box>
               )}
-            </Grid>
+            </Box>
           </DialogContent>
-          <DialogActions sx={{ p: 4, pt: 1, gap: 2 }}>
-            <Button onClick={() => setCustomPlanModalOpen(false)} variant="outlined" sx={{ borderRadius: 2, flex: 1, py: 1.5, fontWeight: 700, fontSize: '1rem', borderColor: alpha(theme.palette.divider, 0.8), color: 'text.secondary' }}>Cancel</Button>
-            <Button onClick={handleCustomPlanSubmit} variant="contained" sx={{ flex: 1, py: 1.5, fontSize: '1rem', borderRadius: 2, bgcolor: theme.palette.primary.dark, fontWeight: 700, boxShadow: `0 8px 16px -4px ${alpha(theme.palette.primary.dark, 0.4)}` }}>
-              Get Started
+
+          <DialogActions sx={{ px: 3, pb: 3, pt: 1, gap: 1.5 }}>
+            <Button
+              onClick={() => setCustomPlanModalOpen(false)}
+              variant="outlined"
+              sx={{
+                borderRadius: '9999px',
+                flex: 1,
+                py: 1.15,
+                fontWeight: 600,
+                fontSize: '0.875rem',
+                textTransform: 'none',
+                borderColor: 'rgba(83, 67, 96, 0.25)',
+                color: '#1A161D',
+                '&:hover': { borderColor: '#534360', bgcolor: '#FAF7F9' },
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleCustomPlanSubmit}
+              variant="contained"
+              sx={{
+                flex: 1,
+                py: 1.15,
+                fontSize: '0.875rem',
+                borderRadius: '9999px',
+                bgcolor: '#534360',
+                color: '#FFFFFF',
+                fontWeight: 600,
+                textTransform: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 1,
+                boxShadow: '0 8px 16px -4px rgba(83, 67, 96, 0.4)',
+                '&:hover': { bgcolor: '#453651' },
+              }}
+            >
+              <span>Get Started</span>
+              <FiArrowRight size={15} />
             </Button>
           </DialogActions>
         </Dialog>

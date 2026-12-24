@@ -98,8 +98,8 @@ const SummaryCards = ({ summary, loading }) => {
     },
     {
       title: "Total Duration",
-      value: summary?.totalDurationFormatted || 
-             (summary?.totalDuration ? formatSecondsToText(summary.totalDuration) : "0 seconds"),
+      value: summary?.totalDurationFormatted ||
+        (summary?.totalDuration ? formatSecondsToText(summary.totalDuration) : "0 seconds"),
       unit: "",
       icon: <EventIcon sx={{ fontSize: isMobile ? 18 : 24 }} />,
       color: theme.palette.warning.main,
@@ -112,16 +112,16 @@ const SummaryCards = ({ summary, loading }) => {
   // Helper function to format duration text
   const formatDurationText = (durationText) => {
     if (!durationText) return "0 min";
-    
+
     let formatted = durationText
       .replace(/hours?/g, 'hr')
       .replace(/minutes?/g, 'min')
       .replace(/\s*\d+\s*seconds?/g, '')
       .trim();
-      
+
     formatted = formatted || "0 min";
     const parts = formatted.split(' ');
-    
+
     return (
       <Box component="span" sx={{ display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap' }}>
         {parts.map((part, index) => {
@@ -148,10 +148,10 @@ const SummaryCards = ({ summary, loading }) => {
   };
 
   return (
-    <Grid 
-      container 
-      spacing={isMobile ? 1.5 : 2} 
-      sx={{ 
+    <Grid
+      container
+      spacing={isMobile ? 1.5 : 2}
+      sx={{
         mb: isMobile ? 2 : 3,
         px: { xs: 0, sm: 0 }
       }}
@@ -176,17 +176,17 @@ const SummaryCards = ({ summary, loading }) => {
               },
             }}
           >
-            <Box sx={{ 
-              display: "flex", 
-              alignItems: "center", 
-              justifyContent: "space-between", 
-              mb: isMobile ? 0.75 : 1 
+            <Box sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              mb: isMobile ? 0.75 : 1
             }}>
-              <Typography 
-                variant="caption" 
-                sx={{ 
-                  color: "text.secondary", 
-                  fontWeight: 500, 
+              <Typography
+                variant="caption"
+                sx={{
+                  color: "text.secondary",
+                  fontWeight: 500,
                   fontSize: isMobile ? "0.6rem" : "0.7rem",
                   letterSpacing: '0.3px',
                   textTransform: 'uppercase'
@@ -194,9 +194,9 @@ const SummaryCards = ({ summary, loading }) => {
               >
                 {card.title}
               </Typography>
-              <Box sx={{ 
-                bgcolor: card.bgColor, 
-                borderRadius: isMobile ? 1.5 : 2, 
+              <Box sx={{
+                bgcolor: card.bgColor,
+                borderRadius: isMobile ? 1.5 : 2,
                 p: isMobile ? 0.4 : 0.5,
                 display: 'flex',
                 alignItems: 'center',
@@ -205,16 +205,16 @@ const SummaryCards = ({ summary, loading }) => {
                 {card.icon}
               </Box>
             </Box>
-            
+
             {loading ? (
-              <Skeleton 
-                variant="text" 
-                width="80%" 
-                height={isMobile ? 28 : 32} 
-                sx={{ 
+              <Skeleton
+                variant="text"
+                width="80%"
+                height={isMobile ? 28 : 32}
+                sx={{
                   bgcolor: alpha(card.color, 0.1),
                   borderRadius: 1
-                }} 
+                }}
               />
             ) : (
               <Typography
@@ -239,10 +239,10 @@ const SummaryCards = ({ summary, loading }) => {
                 }}
               >
                 <span>
-                  {card.title === "Total Duration" 
+                  {card.title === "Total Duration"
                     ? formatDurationText(card.value)
-                    : typeof card.value === "number" 
-                      ? card.value.toFixed(2) 
+                    : typeof card.value === "number"
+                      ? card.value.toFixed(2)
                       : card.value
                   }
                 </span>
@@ -545,8 +545,8 @@ const MobileCardView = ({ reports, currentPage, rowsPerPage, onViewDetails, view
                           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                             <CheckInIcon sx={{ color: "#22c55e", fontSize: 14 }} />
                             <Typography variant="body2" noWrap sx={{ fontSize: '0.7rem', color: 'text.primary' }}>
-                              {viewMode === 'summary' 
-                                ? new Date(report.firstIn).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) 
+                              {viewMode === 'summary'
+                                ? new Date(report.firstIn).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
                                 : formatDisplayDate(report.check_in_time)}
                             </Typography>
                           </Box>
@@ -564,8 +564,8 @@ const MobileCardView = ({ reports, currentPage, rowsPerPage, onViewDetails, view
                           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                             <CheckOutIcon sx={{ color: "#ef4444", fontSize: 14 }} />
                             <Typography variant="body2" noWrap sx={{ fontSize: '0.7rem', color: 'text.primary' }}>
-                              {viewMode === 'summary' 
-                                ? new Date(report.lastOut).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) 
+                              {viewMode === 'summary'
+                                ? new Date(report.lastOut).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
                                 : formatDisplayDate(report.check_out_time)}
                             </Typography>
                           </Box>
@@ -587,7 +587,7 @@ const MobileCardView = ({ reports, currentPage, rowsPerPage, onViewDetails, view
                   }}>
                     <DistanceIcon sx={{ color: theme.palette.primary.main, fontSize: 16 }} />
                     <Typography variant="body2" fontWeight={500} sx={{ fontSize: '0.75rem', color: 'text.primary' }}>
-                      {viewMode === 'summary' 
+                      {viewMode === 'summary'
                         ? (report.totalDistance ? `${report.totalDistance.toFixed(2)} km` : "0 km")
                         : (report.tracker?.total_distance ? `${report.tracker.total_distance.toFixed(2)} km` : "0 km")
                       }
@@ -812,32 +812,42 @@ const Reports = () => {
       }
 
       const isSummary = viewMode === 'summary';
-      const headers = isSummary 
+      const headers = isSummary
         ? ["#", "User Name", "Email", "Date", "First In", "Last Out", "Sessions", "Distance (km)"]
         : ["#", "User Name", "Email", "Check In", "Check Out", "Distance (km)"];
 
       const dataToExport = isSummary ? summaryReports : sortedReports;
 
-      const data = dataToExport.map((report, index) => isSummary 
+      const data = dataToExport.map((report, index) => isSummary
         ? [
-            index + 1,
-            report.user?.name || "-",
-            report.user?.email || "-",
-            report.date ? formatDisplayDate(report.date) : "-",
-            report.firstIn ? formatDateTimeDDMMYYYY(report.firstIn) : "-",
-            report.lastOut ? formatDateTimeDDMMYYYY(report.lastOut) : "-",
-            `${report.sessionsCount} sessions`,
-            report.totalDistance ? `${report.totalDistance.toFixed(2)}` : "-",
-          ]
+          index + 1,
+          report.user?.name || "-",
+          report.user?.email || "-",
+          report.date ? formatDisplayDate(report.date) : "-",
+          report.firstIn ? formatDateTimeDDMMYYYY(report.firstIn) : "-",
+          report.lastOut ? formatDateTimeDDMMYYYY(report.lastOut) : "-",
+          `${report.sessionsCount} sessions`,
+          report.totalDistance ? `${report.totalDistance.toFixed(2)}` : "-",
+        ]
         : [
-            index + 1,
-            report.user?.name || "-",
-            report.user?.email || "-",
-            report.check_in_time ? formatDateTimeDDMMYYYY(report.check_in_time) : "-",
-            report.check_out_time ? formatDateTimeDDMMYYYY(report.check_out_time) : "-",
-            report.tracker?.total_distance ? `${report.tracker.total_distance.toFixed(2)}` : "-",
-          ]
+          index + 1,
+          report.user?.name || "-",
+          report.user?.email || "-",
+          report.check_in_time ? formatDateTimeDDMMYYYY(report.check_in_time) : "-",
+          report.check_out_time ? formatDateTimeDDMMYYYY(report.check_out_time) : "-",
+          report.tracker?.total_distance ? `${report.tracker.total_distance.toFixed(2)}` : "-",
+        ]
       );
+
+      const hex = theme.palette.primary.main.replace("#", "");
+      const primaryRgb =
+        hex.length === 6
+          ? [
+            parseInt(hex.slice(0, 2), 16),
+            parseInt(hex.slice(2, 4), 16),
+            parseInt(hex.slice(4, 6), 16),
+          ]
+          : [84, 65, 97];
 
       autoTable(doc, {
         head: [headers],
@@ -850,12 +860,12 @@ const Reports = () => {
           halign: "left",
         },
         headStyles: {
-          fillColor: [37, 99, 235],
+          fillColor: primaryRgb,
           textColor: 255,
           fontStyle: "bold",
         },
         alternateRowStyles: {
-          fillColor: [240, 240, 240],
+          fillColor: [250, 246, 248],
         },
       });
 
@@ -897,7 +907,7 @@ const Reports = () => {
         }}>
           <Box>
             <Typography
-             variant="h5"
+              variant="h5"
               fontWeight={700}
               gutterBottom
               sx={{
@@ -967,13 +977,13 @@ const Reports = () => {
       }}>
         <Box>
           <Typography
-          variant="h5"
-              fontWeight={700}
-              gutterBottom
-              sx={{
-                color: "text.primary",
-                fontSize: { xs: '1.3rem', sm: '1.5rem', md: '1.8rem' }
-              }}
+            variant="h5"
+            fontWeight={700}
+            gutterBottom
+            sx={{
+              color: "text.primary",
+              fontSize: { xs: '1.3rem', sm: '1.5rem', md: '1.8rem' }
+            }}
           >
             User Reports
           </Typography>
@@ -982,22 +992,88 @@ const Reports = () => {
           </Typography>
         </Box>
 
-        <Button
-          variant="contained"
-          startIcon={isDownloading ? <CircularProgress size={16} sx={{ color: "white" }} /> : <DownloadIcon sx={{ fontSize: 16 }} />}
-          onClick={handleDownloadPDF}
-          disabled={loading || isDownloading}
-          size="small"
+        <Box
           sx={{
-            bgcolor: theme.palette.primary.main,
-            fontSize: { xs: '0.65rem', sm: '0.7rem' },
-            height: 34,
-            minWidth: { xs: '100%', sm: 120 },
-            "&:hover": { bgcolor: theme.palette.primary.dark }
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'stretch', sm: 'center' },
+            gap: 1.25,
+            width: { xs: '100%', sm: 'auto' },
           }}
         >
-          {isDownloading ? "Downloading..." : "Download PDF"}
-        </Button>
+          {/* View Mode Toggle */}
+          <Box sx={{ display: 'flex', width: { xs: '100%', sm: 'auto' } }}>
+            <Button
+              variant={viewMode === 'summary' ? 'contained' : 'outlined'}
+              onClick={() => setViewMode('summary')}
+              startIcon={<BarChartIcon sx={{ fontSize: 16, color: viewMode === 'summary' ? theme.palette.warning.light : 'inherit' }} />}
+              sx={{
+                flex: { xs: 1, sm: 'none' },
+                height: 34,
+                borderRadius: '8px 0 0 8px',
+                px: { xs: 2, sm: 2.5 },
+                fontSize: { xs: '0.72rem', sm: '0.75rem' },
+                bgcolor: viewMode === 'summary' ? theme.palette.primary.main : 'transparent',
+                color: viewMode === 'summary' ? 'white' : theme.palette.primary.main,
+                borderColor: viewMode === 'summary' ? theme.palette.primary.main : alpha(theme.palette.primary.main, 0.4),
+                textTransform: 'none',
+                fontWeight: 600,
+                boxShadow: 'none',
+                '&:hover': {
+                  bgcolor: viewMode === 'summary' ? theme.palette.primary.dark : alpha(theme.palette.primary.main, 0.04),
+                  borderColor: viewMode === 'summary' ? theme.palette.primary.dark : theme.palette.primary.main,
+                  boxShadow: 'none',
+                },
+              }}
+            >
+              Summary
+            </Button>
+            <Button
+              variant={viewMode === 'details' ? 'contained' : 'outlined'}
+              onClick={() => setViewMode('details')}
+              startIcon={<ListIcon sx={{ fontSize: 16, color: viewMode === 'details' ? theme.palette.warning.light : 'inherit' }} />}
+              sx={{
+                flex: { xs: 1, sm: 'none' },
+                height: 34,
+                borderRadius: '0 8px 8px 0',
+                px: { xs: 2, sm: 2.5 },
+                fontSize: { xs: '0.72rem', sm: '0.75rem' },
+                bgcolor: viewMode === 'details' ? theme.palette.primary.main : 'transparent',
+                color: viewMode === 'details' ? 'white' : theme.palette.primary.main,
+                borderColor: viewMode === 'details' ? theme.palette.primary.main : alpha(theme.palette.primary.main, 0.4),
+                borderLeft: viewMode === 'details' ? undefined : 'none',
+                marginLeft: viewMode === 'details' ? 0 : '-1px',
+                textTransform: 'none',
+                fontWeight: 600,
+                boxShadow: 'none',
+                '&:hover': {
+                  bgcolor: viewMode === 'details' ? theme.palette.primary.dark : alpha(theme.palette.primary.main, 0.04),
+                  borderColor: viewMode === 'details' ? theme.palette.primary.dark : theme.palette.primary.main,
+                  boxShadow: 'none',
+                },
+              }}
+            >
+              Details
+            </Button>
+          </Box>
+
+          <Button
+            variant="contained"
+            startIcon={isDownloading ? <CircularProgress size={16} sx={{ color: "white" }} /> : <DownloadIcon sx={{ fontSize: 16 }} />}
+            onClick={handleDownloadPDF}
+            disabled={loading || isDownloading}
+            size="small"
+            sx={{
+              bgcolor: theme.palette.primary.main,
+              fontSize: { xs: '0.65rem', sm: '0.7rem' },
+              height: 34,
+              minWidth: { xs: '100%', sm: 120 },
+              "&:hover": { bgcolor: theme.palette.primary.dark }
+            }}
+          >
+            {isDownloading ? "Downloading..." : "Download PDF"}
+          </Button>
+        </Box>
       </Box>
 
       {/* Summary Cards */}
@@ -1140,124 +1216,279 @@ const Reports = () => {
         anchorEl={dateFilterAnchor}
         open={Boolean(dateFilterAnchor)}
         onClose={handleDateFilterClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         PaperProps={{
           sx: {
-            p: 1.5,
-            width: { xs: 240, sm: 260 },
-            borderRadius: { xs: 1.5, sm: 2 },
-            boxShadow: '0 5px 15px rgba(0,0,0,0.08)',
+            p: 0,
+            mt: 1,
+            width: { xs: 280, sm: 310 },
+            borderRadius: 3,
+            overflow: 'hidden',
+            bgcolor: '#FFFFFF',
+            boxShadow: '0 16px 40px rgba(84, 65, 97, 0.16)',
             border: '1px solid',
-            borderColor: alpha(theme.palette.primary.main, 0.1),
+            borderColor: alpha(theme.palette.primary.main, 0.14),
           },
         }}
+        MenuListProps={{ sx: { p: 0 } }}
       >
         <LocalizationProvider dateAdapter={AdapterDateFns}>
-          <Box sx={{ mb: 1.5 }}>
-            <Typography variant="caption" sx={{ fontSize: '0.6rem', color: theme.palette.primary.main, fontWeight: 500, ml: 0.5 }}>
-              Start Date
-            </Typography>
-            <DatePicker
-              maxDate={today}
-              value={startDate}
-              onChange={setStartDate}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  fullWidth
+          {/* Stylish Header */}
+          <Box
+            sx={{
+              px: 1.5,
+              py: 0.9,
+              bgcolor: theme.palette.primary.main,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box
+                sx={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: 1.25,
+                  bgcolor: alpha(theme.palette.warning.light, 0.2),
+                  color: theme.palette.warning.light,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <CalendarIcon sx={{ fontSize: 14 }} />
+              </Box>
+              <Typography sx={{ color: '#FFFFFF', fontWeight: 700, fontSize: '0.8rem' }}>
+                Filter by Date
+              </Typography>
+            </Box>
+            <IconButton
+              size="small"
+              onClick={handleDateFilterClose}
+              sx={{ color: 'rgba(255,255,255,0.75)', p: 0.35, '&:hover': { color: '#FFFFFF', bgcolor: 'rgba(255,255,255,0.12)' } }}
+            >
+              <CloseIcon sx={{ fontSize: 15 }} />
+            </IconButton>
+          </Box>
+
+          <Box sx={{ p: 1.25 }}>
+            {/* Quick Presets */}
+            <Box sx={{ display: 'flex', gap: 0.6, mb: 1, flexWrap: 'wrap' }}>
+              {[
+                {
+                  label: 'Today',
+                  apply: () => {
+                    const now = new Date();
+                    setStartDate(now);
+                    setEndDate(now);
+                  },
+                },
+                {
+                  label: 'Last 7 Days',
+                  apply: () => {
+                    const end = new Date();
+                    const start = new Date();
+                    start.setDate(end.getDate() - 6);
+                    setStartDate(start);
+                    setEndDate(end);
+                  },
+                },
+                {
+                  label: 'This Month',
+                  apply: () => {
+                    const end = new Date();
+                    const start = new Date(end.getFullYear(), end.getMonth(), 1);
+                    setStartDate(start);
+                    setEndDate(end);
+                  },
+                },
+              ].map((preset) => (
+                <Chip
+                  key={preset.label}
+                  label={preset.label}
                   size="small"
-                  placeholder="DD/MM/YYYY"
+                  onClick={preset.apply}
                   sx={{
-                    '& .MuiInputBase-input': { fontSize: '0.7rem', py: 1 },
-                    '& .MuiOutlinedInput-root': { height: 36, borderRadius: 1.5 }
+                    height: 24,
+                    fontSize: '0.68rem',
+                    fontWeight: 600,
+                    bgcolor: alpha(theme.palette.primary.main, 0.06),
+                    color: theme.palette.primary.main,
+                    border: '1px solid',
+                    borderColor: alpha(theme.palette.primary.main, 0.16),
+                    cursor: 'pointer',
+                    '&:hover': {
+                      bgcolor: theme.palette.primary.main,
+                      color: '#FFFFFF',
+                    },
                   }}
                 />
-              )}
-            />
-          </Box>
-          <Box sx={{ mb: 1.5 }}>
-            <Typography variant="caption" sx={{ fontSize: '0.6rem', color: theme.palette.primary.main, fontWeight: 500, ml: 0.5 }}>
-              End Date
-            </Typography>
-            <DatePicker
-              maxDate={today}
-              value={endDate}
-              onChange={setEndDate}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  fullWidth
-                  size="small"
-                  placeholder="DD/MM/YYYY"
-                  sx={{
-                    '& .MuiInputBase-input': { fontSize: '0.7rem', py: 1 },
-                    '& .MuiOutlinedInput-root': { height: 36, borderRadius: 1.5 }
-                  }}
-                />
-              )}
-            />
-          </Box>
-          <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
-            <Button size="small" onClick={clearDateFilter} sx={{ fontSize: '0.65rem', color: 'text.secondary', height: 28 }}>
-              Clear
-            </Button>
-            <Button size="small" variant="contained" onClick={applyDateFilter} sx={{ fontSize: '0.65rem', bgcolor: theme.palette.primary.main, height: 28 }}>
-              Apply
-            </Button>
+              ))}
+            </Box>
+
+            <Box sx={{ mb: 0.9 }}>
+              <Typography
+                variant="caption"
+                sx={{ display: 'block', fontSize: '0.66rem', color: theme.palette.text.primary, fontWeight: 700, mb: 0.3 }}
+              >
+                Start Date
+              </Typography>
+              <DatePicker
+                maxDate={today}
+                value={startDate}
+                onChange={setStartDate}
+                slotProps={{
+                  popper: {
+                    sx: {
+                      '& .MuiPaper-root': {
+                        borderRadius: 3,
+                        boxShadow: '0 16px 40px rgba(84, 65, 97, 0.2)',
+                        border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
+                      },
+                      '& .MuiPickersDay-root.Mui-selected': {
+                        bgcolor: `${theme.palette.primary.main} !important`,
+                        color: '#FFFFFF',
+                        fontWeight: 700,
+                      },
+                      '& .MuiPickersDay-today': {
+                        borderColor: `${theme.palette.warning.light} !important`,
+                      },
+                    },
+                  },
+                  textField: {
+                    fullWidth: true,
+                    size: 'small',
+                    sx: {
+                      '& .MuiPickersOutlinedInput-root, & .MuiOutlinedInput-root': {
+                        height: 32,
+                        minHeight: 32,
+                        borderRadius: 1.5,
+                        bgcolor: '#FAF6F8',
+                        fontSize: '0.74rem',
+                        '& fieldset': { borderColor: alpha(theme.palette.primary.main, 0.2) },
+                        '&:hover fieldset': { borderColor: theme.palette.primary.main },
+                        '&.Mui-focused fieldset': { borderColor: theme.palette.primary.main, borderWidth: '1.5px' },
+                      },
+                      '& .MuiPickersSectionList-root': { py: 0.35, fontSize: '0.74rem', color: theme.palette.text.primary },
+                      '& .MuiInputBase-input': { fontSize: '0.74rem', py: 0.35, color: theme.palette.text.primary, fontWeight: 500 },
+                      '& .MuiIconButton-root': { color: theme.palette.primary.main, p: 0.4 },
+                      '& .MuiSvgIcon-root': { fontSize: 16 },
+                    },
+                  },
+                }}
+              />
+            </Box>
+
+            <Box sx={{ mb: 1.1 }}>
+              <Typography
+                variant="caption"
+                sx={{ display: 'block', fontSize: '0.66rem', color: theme.palette.text.primary, fontWeight: 700, mb: 0.3 }}
+              >
+                End Date
+              </Typography>
+              <DatePicker
+                maxDate={today}
+                value={endDate}
+                onChange={setEndDate}
+                slotProps={{
+                  popper: {
+                    sx: {
+                      '& .MuiPaper-root': {
+                        borderRadius: 3,
+                        boxShadow: '0 16px 40px rgba(84, 65, 97, 0.2)',
+                        border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
+                      },
+                      '& .MuiPickersDay-root.Mui-selected': {
+                        bgcolor: `${theme.palette.primary.main} !important`,
+                        color: '#FFFFFF',
+                        fontWeight: 700,
+                      },
+                      '& .MuiPickersDay-today': {
+                        borderColor: `${theme.palette.warning.light} !important`,
+                      },
+                    },
+                  },
+                  textField: {
+                    fullWidth: true,
+                    size: 'small',
+                    sx: {
+                      '& .MuiPickersOutlinedInput-root, & .MuiOutlinedInput-root': {
+                        height: 32,
+                        minHeight: 32,
+                        borderRadius: 1.5,
+                        bgcolor: '#FAF6F8',
+                        fontSize: '0.74rem',
+                        '& fieldset': { borderColor: alpha(theme.palette.primary.main, 0.2) },
+                        '&:hover fieldset': { borderColor: theme.palette.primary.main },
+                        '&.Mui-focused fieldset': { borderColor: theme.palette.primary.main, borderWidth: '1.5px' },
+                      },
+                      '& .MuiPickersSectionList-root': { py: 0.35, fontSize: '0.74rem', color: theme.palette.text.primary },
+                      '& .MuiInputBase-input': { fontSize: '0.74rem', py: 0.35, color: theme.palette.text.primary, fontWeight: 500 },
+                      '& .MuiIconButton-root': { color: theme.palette.primary.main, p: 0.4 },
+                      '& .MuiSvgIcon-root': { fontSize: 16 },
+                    },
+                  },
+                }}
+              />
+            </Box>
+
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 0.75,
+                pt: 1,
+                borderTop: '1px solid',
+                borderColor: alpha(theme.palette.primary.main, 0.1),
+              }}
+            >
+              <Button
+                fullWidth
+                size="small"
+                variant="outlined"
+                onClick={clearDateFilter}
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  borderRadius: '999px',
+                  textTransform: 'none',
+                  color: theme.palette.text.secondary,
+                  borderColor: alpha(theme.palette.primary.main, 0.22),
+                  height: 34,
+                  '&:hover': {
+                    borderColor: theme.palette.primary.main,
+                    bgcolor: alpha(theme.palette.primary.main, 0.04),
+                  },
+                }}
+              >
+                Clear
+              </Button>
+              <Button
+                fullWidth
+                size="small"
+                variant="contained"
+                onClick={applyDateFilter}
+                sx={{
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  borderRadius: '999px',
+                  textTransform: 'none',
+                  bgcolor: theme.palette.primary.main,
+                  height: 34,
+                  boxShadow: 'none',
+                  '&:hover': {
+                    bgcolor: theme.palette.primary.dark,
+                    boxShadow: 'none',
+                  },
+                }}
+              >
+                Apply
+              </Button>
+            </Box>
           </Box>
         </LocalizationProvider>
       </Menu>
-
-      {/* View Mode Toggle */}
-      <Box sx={{ display: 'flex', mb: { xs: 2, sm: 2.5 } }}>
-        <Button
-          variant={viewMode === 'summary' ? 'contained' : 'outlined'}
-          onClick={() => setViewMode('summary')}
-          startIcon={<BarChartIcon sx={{ color: viewMode === 'summary' ? '#fbbf24' : 'inherit' }} />}
-          sx={{
-            borderRadius: '8px 0 0 8px',
-            px: { xs: 3, sm: 4 },
-            py: 0.8,
-            bgcolor: viewMode === 'summary' ? '#103975' : 'transparent',
-            color: viewMode === 'summary' ? 'white' : theme.palette.primary.main,
-            borderColor: viewMode === 'summary' ? '#103975' : alpha(theme.palette.primary.main, 0.4),
-            textTransform: 'none',
-            fontWeight: 600,
-            boxShadow: 'none',
-            '&:hover': {
-              bgcolor: viewMode === 'summary' ? '#0d2d5a' : alpha(theme.palette.primary.main, 0.04),
-              borderColor: viewMode === 'summary' ? '#0d2d5a' : theme.palette.primary.main,
-              boxShadow: 'none',
-            }
-          }}
-        >
-          Summary
-        </Button>
-        <Button
-          variant={viewMode === 'details' ? 'contained' : 'outlined'}
-          onClick={() => setViewMode('details')}
-          startIcon={<ListIcon sx={{ color: viewMode === 'details' ? '#fbbf24' : 'inherit' }} />}
-          sx={{
-            borderRadius: '0 8px 8px 0',
-            px: { xs: 3, sm: 4 },
-            py: 0.8,
-            bgcolor: viewMode === 'details' ? '#103975' : 'transparent',
-            color: viewMode === 'details' ? 'white' : theme.palette.primary.main,
-            borderColor: viewMode === 'details' ? '#103975' : alpha(theme.palette.primary.main, 0.4),
-            borderLeft: viewMode === 'details' ? undefined : 'none',
-            marginLeft: viewMode === 'details' ? 0 : '-1px',
-            textTransform: 'none',
-            fontWeight: 600,
-            boxShadow: 'none',
-            '&:hover': {
-              bgcolor: viewMode === 'details' ? '#0d2d5a' : alpha(theme.palette.primary.main, 0.04),
-              borderColor: viewMode === 'details' ? '#0d2d5a' : theme.palette.primary.main,
-              boxShadow: 'none',
-            }
-          }}
-        >
-          Details
-        </Button>
-      </Box>
 
       {/* Reports Table/Card View */}
       <Paper

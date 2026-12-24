@@ -50,7 +50,12 @@ import {
   FilterListRounded as FilterListIcon,
   CreditCardRounded as CreditCardIcon,
   SwapVertRounded as SortIcon,
+  CloseRounded as CloseIcon,
+  KeyboardArrowDownRounded as ChevronDownIcon,
 } from "@mui/icons-material";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
 import { getPaymentHistory } from "../../redux/slices/paymentSlice";
@@ -58,14 +63,15 @@ import ReceiptModal from "../../components/models/ReceiptModal";
 import PaymentDetailsPopup from "../../components/common/PaymentDetailsPopup";
 import { toast } from "react-toastify";
 import moment from "moment";
+import { theme } from "../../theme";
 
 // ─── Theme Colors ─────────────────────────────────────────────────────────────
 const T = {
-  primary: "#102c4a",
-  primaryDark: "#0b2138",
-  primaryHover: "#1e4f7a",
-  primaryPale: "#eef4fa",
-  primaryAlpha: (o = 0.1) => `rgba(16, 44, 74, ${o})`,
+  primary: theme.palette.primary.main,
+  primaryDark: theme.palette.primary.dark,
+  primaryHover: theme.palette.primary.light,
+  primaryPale: alpha(theme.palette.primary.main, 0.08),
+  primaryAlpha: (o = 0.1) => alpha(theme.palette.primary.main, o),
 
   emerald: "#16a34a",
   emeraldPale: "#f0fdf4",
@@ -87,9 +93,9 @@ const T = {
   surfaceAlt: "#f8fafc",
   border: "#e2e8f0",
   borderStrong: "#cbd5e1",
-  text: "#0f172a",
-  textSub: "#475569",
-  textMuted: "#64748b",
+  text: theme.palette.text.primary,
+  textSub: theme.palette.text.secondary,
+  textMuted: theme.palette.text.secondary,
 };
 
 // ─── Type Tab Config ──────────────────────────────────────────────────────────
@@ -119,15 +125,15 @@ const TypeBadge = ({ type }) => {
         px: 1,
         py: 0.25,
         borderRadius: "6px",
-        bgcolor: isAddon ? "rgba(99, 102, 241, 0.08)" : T.primaryPale,
-        border: `1px solid ${isAddon ? "rgba(99, 102, 241, 0.25)" : T.primaryAlpha(0.25)}`,
+        bgcolor: isAddon ? alpha(theme.palette.warning.light, 0.14) : T.primaryPale,
+        border: `1px solid ${isAddon ? alpha(theme.palette.warning.light, 0.45) : T.primaryAlpha(0.25)}`,
       }}
     >
       <Typography
         sx={{
           fontSize: "0.68rem",
           fontWeight: 800,
-          color: isAddon ? "#6366f1" : T.primary,
+          color: isAddon ? theme.palette.warning.main : T.primary,
           textTransform: "uppercase",
           letterSpacing: "0.04em",
           lineHeight: 1.2,
@@ -237,6 +243,8 @@ const TransactionHistory = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [dateFilterAnchor, setDateFilterAnchor] = useState(null);
+  const [statusAnchorEl, setStatusAnchorEl] = useState(null);
   const [appliedStart, setAppliedStart] = useState("");
   const [appliedEnd, setAppliedEnd] = useState("");
 
@@ -309,6 +317,7 @@ const TransactionHistory = () => {
     setAppliedStart(startDate);
     setAppliedEnd(endDate);
     setPage(0);
+    setDateFilterAnchor(null);
     toast.success("Date filter applied");
   };
 
@@ -318,6 +327,7 @@ const TransactionHistory = () => {
     setAppliedStart("");
     setAppliedEnd("");
     setPage(0);
+    setDateFilterAnchor(null);
     toast.info("Date filter cleared");
   };
 
@@ -613,7 +623,7 @@ const TransactionHistory = () => {
         </Box>
 
         {/* ── Summary Stats Row ── */}
-        <Grid container spacing={2.5} sx={{ mb: 3 }}>
+        <Grid container spacing={2} sx={{ mb: 1.5 }}>
           {/* Total Spent */}
           <Grid item xs={12} sm={4}>
             <Paper
@@ -747,8 +757,8 @@ const TransactionHistory = () => {
         <Paper
           elevation={0}
           sx={{
-            p: { xs: 2, sm: 2.5 },
-            mb: 3,
+            p: { xs: 1.5, sm: 1.75 },
+            mb: 2,
             borderRadius: "18px",
             bgcolor: "#ffffff",
             border: `1px solid ${T.border}`,
@@ -760,7 +770,7 @@ const TransactionHistory = () => {
             sx={{
               display: "flex",
               gap: 1,
-              mb: 2,
+              mb: 1.25,
               p: 0.6,
               borderRadius: "12px",
               bgcolor: T.surfaceAlt,
@@ -812,193 +822,513 @@ const TransactionHistory = () => {
             })}
           </Box>
 
-          {/* Status Filter Pills Row */}
+          {/* Search + Date Filter Row */}
           <Box
             sx={{
               display: "flex",
-              alignItems: "center",
-              gap: 0.8,
-              flexWrap: "wrap",
-              mb: 2,
+              flexDirection: { xs: "column", sm: "row" },
+              gap: 1.25,
+              alignItems: { xs: "stretch", sm: "center" },
             }}
           >
-            <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: T.textMuted, mr: 0.5 }}>
-              Status:
-            </Typography>
-            {STATUS_FILTERS.map(({ key, label, color }) => {
-              const isSelected = activeStatus === key;
-              return (
-                <Box
-                  key={key}
-                  onClick={() => setActiveStatus(key)}
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 0.6,
-                    px: 1.4,
-                    py: 0.5,
-                    borderRadius: "20px",
-                    cursor: "pointer",
-                    border: "1.5px solid",
-                    borderColor: isSelected ? color : T.border,
-                    bgcolor: isSelected ? alpha(color, 0.08) : "#ffffff",
-                    transition: "all 0.18s ease",
-                    "&:hover": {
-                      borderColor: color,
-                      bgcolor: alpha(color, 0.04),
-                    },
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      fontSize: "0.75rem",
-                      fontWeight: isSelected ? 800 : 600,
-                      color: isSelected ? color : T.textSub,
-                    }}
-                  >
-                    {label}
-                  </Typography>
-                  <Box
-                    sx={{
-                      px: 0.7,
-                      py: 0.1,
-                      borderRadius: "10px",
-                      bgcolor: isSelected ? alpha(color, 0.2) : T.surfaceAlt,
-                      color: isSelected ? color : T.textMuted,
-                      fontSize: "0.68rem",
-                      fontWeight: 800,
-                    }}
-                  >
-                    {derivedStatusCounts[key] ?? 0}
-                  </Box>
-                </Box>
-              );
-            })}
-          </Box>
-
-          <Divider sx={{ my: 2, borderColor: T.border }} />
-
-          {/* Search + Date Pickers Row */}
-          <Grid container spacing={1.5} alignItems="center">
-            {/* Search Input */}
-            <Grid item xs={12} md={5}>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="Search by plan name, description, coupon code..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon sx={{ fontSize: 18, color: T.primary }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: searchQuery ? (
-                    <InputAdornment position="end">
+            {/* Search Input with integrated Status Dropdown */}
+            <TextField
+              fullWidth
+              size="small"
+              placeholder="Search by plan name, description, coupon code..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ fontSize: 18, color: T.primary }} />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end" sx={{ gap: 0.5, mr: -0.5 }}>
+                    {searchQuery && (
                       <IconButton size="small" onClick={() => setSearchQuery("")}>
                         <ClearIcon sx={{ fontSize: 16 }} />
                       </IconButton>
-                    </InputAdornment>
-                  ) : null,
-                  sx: {
-                    borderRadius: "10px",
-                    fontSize: "0.82rem",
-                    bgcolor: T.surfaceAlt,
-                    "& .MuiOutlinedInput-notchedOutline": { borderColor: T.border },
-                    "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: T.primary },
-                    "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                      borderColor: T.primary,
-                      borderWidth: "1.5px",
-                    },
+                    )}
+                    <Divider orientation="vertical" flexItem sx={{ my: 0.75, borderColor: T.border }} />
+                    {(() => {
+                      const activeCfg = STATUS_FILTERS.find((s) => s.key === activeStatus) || STATUS_FILTERS[0];
+                      return (
+                        <Button
+                          size="small"
+                          onClick={(e) => setStatusAnchorEl(e.currentTarget)}
+                          endIcon={<ChevronDownIcon sx={{ fontSize: 16, ml: -0.25 }} />}
+                          sx={{
+                            height: 28,
+                            px: 1.25,
+                            borderRadius: "999px",
+                            textTransform: "none",
+                            fontSize: "0.75rem",
+                            fontWeight: 700,
+                            color: activeCfg.color,
+                            bgcolor: alpha(activeCfg.color, 0.08),
+                            whiteSpace: "nowrap",
+                            minWidth: "auto",
+                            "&:hover": {
+                              bgcolor: alpha(activeCfg.color, 0.14),
+                            },
+                          }}
+                        >
+                          <Box
+                            component="span"
+                            sx={{
+                              width: 7,
+                              height: 7,
+                              borderRadius: "50%",
+                              bgcolor: activeCfg.color,
+                              mr: 0.75,
+                              flexShrink: 0,
+                            }}
+                          />
+                          <span>{activeCfg.label}</span>
+                          <Box
+                            component="span"
+                            sx={{
+                              ml: 0.65,
+                              px: 0.65,
+                              py: 0.05,
+                              borderRadius: "999px",
+                              bgcolor: alpha(activeCfg.color, 0.16),
+                              color: activeCfg.color,
+                              fontSize: "0.68rem",
+                              fontWeight: 800,
+                              lineHeight: 1.3,
+                            }}
+                          >
+                            {derivedStatusCounts[activeStatus] ?? 0}
+                          </Box>
+                        </Button>
+                      );
+                    })()}
+                  </InputAdornment>
+                ),
+                sx: {
+                  height: 40,
+                  borderRadius: "999px",
+                  fontSize: "0.82rem",
+                  bgcolor: T.surfaceAlt,
+                  "& .MuiOutlinedInput-notchedOutline": { borderColor: T.border },
+                  "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: T.primary },
+                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                    borderColor: T.primary,
+                    borderWidth: "1.5px",
                   },
-                }}
-              />
-            </Grid>
+                },
+              }}
+            />
 
-            {/* From Date */}
-            <Grid item xs={6} sm={4} md={2.5}>
-              <TextField
-                fullWidth
-                type="date"
+            {/* Status Dropdown Menu */}
+            <Menu
+              anchorEl={statusAnchorEl}
+              open={Boolean(statusAnchorEl)}
+              onClose={() => setStatusAnchorEl(null)}
+              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+              transformOrigin={{ vertical: "top", horizontal: "right" }}
+              PaperProps={{
+                sx: {
+                  mt: 0.75,
+                  minWidth: 185,
+                  borderRadius: 2.5,
+                  p: 0.5,
+                  boxShadow: "0 12px 32px rgba(84, 65, 97, 0.16)",
+                  border: `1px solid ${T.primaryAlpha(0.14)}`,
+                },
+              }}
+            >
+              {STATUS_FILTERS.map(({ key, label, color }) => {
+                const isSelected = activeStatus === key;
+                return (
+                  <MenuItem
+                    key={key}
+                    selected={isSelected}
+                    onClick={() => {
+                      setActiveStatus(key);
+                      setStatusAnchorEl(null);
+                    }}
+                    sx={{
+                      borderRadius: 1.5,
+                      py: 0.75,
+                      px: 1.25,
+                      mb: 0.25,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1.5,
+                      bgcolor: isSelected ? `${alpha(color, 0.1)} !important` : "transparent",
+                      "&:hover": { bgcolor: alpha(color, 0.06) },
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <Box
+                        sx={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: "50%",
+                          bgcolor: color,
+                          flexShrink: 0,
+                        }}
+                      />
+                      <Typography
+                        sx={{
+                          fontSize: "0.78rem",
+                          fontWeight: isSelected ? 700 : 600,
+                          color: isSelected ? color : T.text,
+                        }}
+                      >
+                        {label}
+                      </Typography>
+                    </Box>
+                    <Box
+                      sx={{
+                        px: 0.75,
+                        py: 0.1,
+                        borderRadius: "999px",
+                        bgcolor: isSelected ? alpha(color, 0.18) : T.surfaceAlt,
+                        color: isSelected ? color : T.textMuted,
+                        fontSize: "0.68rem",
+                        fontWeight: 800,
+                      }}
+                    >
+                      {derivedStatusCounts[key] ?? 0}
+                    </Box>
+                  </MenuItem>
+                );
+              })}
+            </Menu>
+
+            {/* Date Filter Trigger + Active Clear */}
+            <Box sx={{ display: "flex", gap: 1, flexShrink: 0 }}>
+              <Button
+                variant={appliedStart || appliedEnd ? "contained" : "outlined"}
                 size="small"
-                label="From Date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                InputLabelProps={{ shrink: true }}
-                InputProps={{
-                  sx: {
-                    borderRadius: "10px",
-                    fontSize: "0.82rem",
-                    bgcolor: T.surfaceAlt,
-                    "& .MuiOutlinedInput-notchedOutline": { borderColor: T.border },
+                onClick={(e) => setDateFilterAnchor(e.currentTarget)}
+                startIcon={<CalendarIcon sx={{ fontSize: 16 }} />}
+                sx={{
+                  height: 40,
+                  px: 2,
+                  borderRadius: "10px",
+                  fontWeight: 600,
+                  fontSize: "0.8rem",
+                  textTransform: "none",
+                  whiteSpace: "nowrap",
+                  flex: { xs: 1, sm: "none" },
+                  bgcolor: appliedStart || appliedEnd ? T.primary : T.surface,
+                  color: appliedStart || appliedEnd ? "#FFFFFF" : T.text,
+                  borderColor: appliedStart || appliedEnd ? T.primary : T.borderStrong,
+                  boxShadow: "none",
+                  "&:hover": {
+                    bgcolor: appliedStart || appliedEnd ? T.primaryDark : T.primaryPale,
+                    borderColor: T.primary,
+                    boxShadow: "none",
                   },
                 }}
-              />
-            </Grid>
+              >
+                {appliedStart || appliedEnd
+                  ? `${appliedStart ? moment(appliedStart).format("DD MMM") : "Start"} - ${appliedEnd ? moment(appliedEnd).format("DD MMM") : "End"}`
+                  : "Date Filter"}
+              </Button>
 
-            {/* To Date */}
-            <Grid item xs={6} sm={4} md={2.5}>
-              <TextField
-                fullWidth
-                type="date"
-                size="small"
-                label="To Date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                InputLabelProps={{ shrink: true }}
-                InputProps={{
-                  sx: {
-                    borderRadius: "10px",
-                    fontSize: "0.82rem",
-                    bgcolor: T.surfaceAlt,
-                    "& .MuiOutlinedInput-notchedOutline": { borderColor: T.border },
-                  },
-                }}
-              />
-            </Grid>
-
-            {/* Date Action Buttons */}
-            <Grid item xs={12} sm={4} md={2}>
-              <Box sx={{ display: "flex", gap: 1 }}>
-                <Button
-                  fullWidth
-                  variant="contained"
-                  onClick={applyDateFilter}
-                  disabled={!startDate && !endDate}
-                  sx={{
-                    height: 38,
-                    borderRadius: "10px",
-                    fontWeight: 700,
-                    fontSize: "0.78rem",
-                    textTransform: "none",
-                    bgcolor: T.primary,
-                    "&:hover": { bgcolor: T.primaryHover },
-                  }}
-                >
-                  Apply
-                </Button>
-
-                {(appliedStart || appliedEnd) && (
-                  <Button
-                    variant="outlined"
-                    color="error"
+              {(appliedStart || appliedEnd) && (
+                <Tooltip title="Clear date filter">
+                  <IconButton
+                    size="small"
                     onClick={clearDateFilter}
                     sx={{
-                      height: 38,
+                      width: 40,
+                      height: 40,
                       borderRadius: "10px",
-                      fontWeight: 700,
-                      fontSize: "0.78rem",
+                      border: `1px solid ${T.redBorder}`,
+                      bgcolor: T.redPale,
+                      color: T.red,
+                      "&:hover": { bgcolor: alpha(T.red, 0.14) },
+                    }}
+                  >
+                    <ClearIcon sx={{ fontSize: 17 }} />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </Box>
+          </Box>
+
+          {/* Stylish Date Filter Menu */}
+          <Menu
+            anchorEl={dateFilterAnchor}
+            open={Boolean(dateFilterAnchor)}
+            onClose={() => setDateFilterAnchor(null)}
+            anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            transformOrigin={{ vertical: "top", horizontal: "right" }}
+            MenuListProps={{ sx: { p: 0 } }}
+            PaperProps={{
+              sx: {
+                mt: 0.75,
+                p: 0,
+                width: { xs: "calc(100vw - 32px)", sm: 280 },
+                maxWidth: 300,
+                borderRadius: 3,
+                overflow: "hidden",
+                bgcolor: "#FFFFFF",
+                boxShadow: "0 16px 40px rgba(84, 65, 97, 0.18)",
+                border: `1px solid ${T.primaryAlpha(0.14)}`,
+              },
+            }}
+          >
+            <LocalizationProvider dateAdapter={AdapterDateFns}>
+              <Box
+                sx={{
+                  px: 1.5,
+                  py: 0.9,
+                  bgcolor: T.primary,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                  <Box
+                    sx={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 1.25,
+                      bgcolor: alpha(theme.palette.warning.light, 0.2),
+                      color: theme.palette.warning.light,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <CalendarIcon sx={{ fontSize: 14 }} />
+                  </Box>
+                  <Typography sx={{ color: "#FFFFFF", fontWeight: 700, fontSize: "0.8rem" }}>
+                    Filter by Date
+                  </Typography>
+                </Box>
+                <IconButton
+                  size="small"
+                  onClick={() => setDateFilterAnchor(null)}
+                  sx={{
+                    color: "rgba(255,255,255,0.75)",
+                    p: 0.35,
+                    "&:hover": { color: "#FFFFFF", bgcolor: "rgba(255,255,255,0.12)" },
+                  }}
+                >
+                  <CloseIcon sx={{ fontSize: 15 }} />
+                </IconButton>
+              </Box>
+
+              <Box sx={{ p: 1.25 }}>
+                {/* Quick Presets */}
+                <Box sx={{ display: "flex", gap: 0.6, mb: 1, flexWrap: "wrap" }}>
+                  {[
+                    {
+                      label: "Today",
+                      apply: () => {
+                        const todayStr = moment().format("YYYY-MM-DD");
+                        setStartDate(todayStr);
+                        setEndDate(todayStr);
+                      },
+                    },
+                    {
+                      label: "Last 7 Days",
+                      apply: () => {
+                        setStartDate(moment().subtract(6, "days").format("YYYY-MM-DD"));
+                        setEndDate(moment().format("YYYY-MM-DD"));
+                      },
+                    },
+                    {
+                      label: "This Month",
+                      apply: () => {
+                        setStartDate(moment().startOf("month").format("YYYY-MM-DD"));
+                        setEndDate(moment().format("YYYY-MM-DD"));
+                      },
+                    },
+                  ].map((preset) => (
+                    <Chip
+                      key={preset.label}
+                      label={preset.label}
+                      size="small"
+                      onClick={preset.apply}
+                      sx={{
+                        height: 24,
+                        fontSize: "0.68rem",
+                        fontWeight: 600,
+                        bgcolor: T.primaryAlpha(0.06),
+                        color: T.primary,
+                        border: `1px solid ${T.primaryAlpha(0.16)}`,
+                        cursor: "pointer",
+                        "&:hover": {
+                          bgcolor: T.primary,
+                          color: "#FFFFFF",
+                        },
+                      }}
+                    />
+                  ))}
+                </Box>
+
+                <Box sx={{ mb: 0.9 }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ display: "block", fontSize: "0.66rem", color: T.text, fontWeight: 700, mb: 0.3 }}
+                  >
+                    From Date
+                  </Typography>
+                  <DatePicker
+                    value={startDate ? new Date(`${startDate}T00:00:00`) : null}
+                    onChange={(val) => setStartDate(val && !isNaN(val) ? moment(val).format("YYYY-MM-DD") : "")}
+                    slotProps={{
+                      textField: {
+                        size: "small",
+                        fullWidth: true,
+                        sx: {
+                          "& .MuiPickersOutlinedInput-root, & .MuiOutlinedInput-root": {
+                            height: 32,
+                            minHeight: 32,
+                            borderRadius: 1.5,
+                            bgcolor: "#FAF6F8",
+                            fontSize: "0.74rem",
+                            "& fieldset": { borderColor: T.primaryAlpha(0.2) },
+                            "&:hover fieldset": { borderColor: T.primary },
+                            "&.Mui-focused fieldset": { borderColor: T.primary, borderWidth: "1.5px" },
+                          },
+                          "& .MuiPickersSectionList-root": { py: 0.35, fontSize: "0.74rem", color: T.text },
+                          "& .MuiInputBase-input": { fontSize: "0.74rem", py: 0.35, color: T.text, fontWeight: 500 },
+                          "& .MuiIconButton-root": { color: T.primary, p: 0.4 },
+                          "& .MuiSvgIcon-root": { fontSize: 16 },
+                        },
+                      },
+                      popper: {
+                        sx: {
+                          "& .MuiPaper-root": {
+                            borderRadius: 3,
+                            boxShadow: "0 16px 40px rgba(84, 65, 97, 0.2)",
+                            border: `1px solid ${T.primaryAlpha(0.12)}`,
+                          },
+                          "& .MuiPickersDay-root.Mui-selected": {
+                            bgcolor: `${T.primary} !important`,
+                            color: "#FFFFFF",
+                            fontWeight: 700,
+                          },
+                          "& .MuiPickersDay-today": {
+                            borderColor: `${theme.palette.warning.light} !important`,
+                          },
+                        },
+                      },
+                    }}
+                  />
+                </Box>
+
+                <Box sx={{ mb: 1.1 }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ display: "block", fontSize: "0.66rem", color: T.text, fontWeight: 700, mb: 0.3 }}
+                  >
+                    To Date
+                  </Typography>
+                  <DatePicker
+                    value={endDate ? new Date(`${endDate}T00:00:00`) : null}
+                    onChange={(val) => setEndDate(val && !isNaN(val) ? moment(val).format("YYYY-MM-DD") : "")}
+                    slotProps={{
+                      textField: {
+                        size: "small",
+                        fullWidth: true,
+                        sx: {
+                          "& .MuiPickersOutlinedInput-root, & .MuiOutlinedInput-root": {
+                            height: 32,
+                            minHeight: 32,
+                            borderRadius: 1.5,
+                            bgcolor: "#FAF6F8",
+                            fontSize: "0.74rem",
+                            "& fieldset": { borderColor: T.primaryAlpha(0.2) },
+                            "&:hover fieldset": { borderColor: T.primary },
+                            "&.Mui-focused fieldset": { borderColor: T.primary, borderWidth: "1.5px" },
+                          },
+                          "& .MuiPickersSectionList-root": { py: 0.35, fontSize: "0.74rem", color: T.text },
+                          "& .MuiInputBase-input": { fontSize: "0.74rem", py: 0.35, color: T.text, fontWeight: 500 },
+                          "& .MuiIconButton-root": { color: T.primary, p: 0.4 },
+                          "& .MuiSvgIcon-root": { fontSize: 16 },
+                        },
+                      },
+                      popper: {
+                        sx: {
+                          "& .MuiPaper-root": {
+                            borderRadius: 3,
+                            boxShadow: "0 16px 40px rgba(84, 65, 97, 0.2)",
+                            border: `1px solid ${T.primaryAlpha(0.12)}`,
+                          },
+                          "& .MuiPickersDay-root.Mui-selected": {
+                            bgcolor: `${T.primary} !important`,
+                            color: "#FFFFFF",
+                            fontWeight: 700,
+                          },
+                          "& .MuiPickersDay-today": {
+                            borderColor: `${theme.palette.warning.light} !important`,
+                          },
+                        },
+                      },
+                    }}
+                  />
+                </Box>
+
+                <Box
+                  sx={{
+                    display: "flex",
+                    gap: 0.75,
+                    pt: 1,
+                    borderTop: `1px solid ${T.primaryAlpha(0.1)}`,
+                  }}
+                >
+                  <Button
+                    fullWidth
+                    size="small"
+                    variant="outlined"
+                    onClick={clearDateFilter}
+                    sx={{
+                      fontSize: "0.72rem",
+                      fontWeight: 600,
+                      color: T.textSub,
+                      borderColor: T.primaryAlpha(0.25),
+                      borderRadius: "999px",
+                      height: 30,
                       textTransform: "none",
-                      minWidth: 70,
+                      "&:hover": {
+                        borderColor: T.primary,
+                        bgcolor: T.primaryAlpha(0.04),
+                      },
                     }}
                   >
                     Clear
                   </Button>
-                )}
+                  <Button
+                    fullWidth
+                    size="small"
+                    variant="contained"
+                    onClick={applyDateFilter}
+                    sx={{
+                      fontSize: "0.72rem",
+                      fontWeight: 600,
+                      borderRadius: "999px",
+                      height: 30,
+                      textTransform: "none",
+                      boxShadow: "none",
+                      bgcolor: T.primary,
+                      color: "#FFFFFF",
+                      "&:hover": {
+                        bgcolor: T.primaryDark,
+                        boxShadow: "none",
+                      },
+                    }}
+                  >
+                    Apply
+                  </Button>
+                </Box>
               </Box>
-            </Grid>
-          </Grid>
+            </LocalizationProvider>
+          </Menu>
         </Paper>
 
         {/* ── Transactions List Area ── */}

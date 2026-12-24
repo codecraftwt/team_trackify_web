@@ -681,7 +681,7 @@ const ReportLocation = () => {
         for (let i = 0; i < validLocations.length - 1; i++) {
             const p1 = [getLat(validLocations[i]), getLng(validLocations[i])];
             const p2 = [getLat(validLocations[i + 1]), getLng(validLocations[i + 1])];
-            const color = validLocations[i].isOnline === true ? (isDarkMode ? "#ffffff" : "#102c4a") : "#ef4444";
+            const color = validLocations[i].isOnline === true ? (isDarkMode ? "#ffffff" : theme.palette.primary.main) : "#ef4444";
 
             const line = L.polyline(
                 [p1, p2],
@@ -1039,8 +1039,8 @@ const ReportLocation = () => {
                 sx={{
                     width: 28,
                     height: 28,
-                    bgcolor: alpha("#102c4a", 0.15),
-                    color: "#102c4a",
+                    bgcolor: alpha(theme.palette.primary.main, 0.15),
+                    color: theme.palette.primary.main,
                 }}
             >
                 {userName?.charAt(0)?.toUpperCase() || <PersonIcon sx={{ fontSize: 16 }} />}
@@ -1058,7 +1058,7 @@ const ReportLocation = () => {
                 <Chip
                     label={fmtDist(totalDistance)}
                     size="small"
-                    sx={{ height: 18, fontSize: "0.5rem", bgcolor: alpha("#102c4a", 0.1), color: "#102c4a" }}
+                    sx={{ height: 18, fontSize: "0.5rem", bgcolor: alpha(theme.palette.primary.main, 0.1), color: theme.palette.primary.main }}
                 />
                 <Chip
                     label={fmtDuration(totalDuration)}
@@ -1066,7 +1066,7 @@ const ReportLocation = () => {
                     sx={{ height: 18, fontSize: "0.5rem", bgcolor: alpha("#FF9800", 0.1), color: "#FF9800" }}
                 />
             </Box>
-            <IconButton size="small" onClick={() => setIsExpanded(!isExpanded)} sx={{ color: "#102c4a", p: 0.5 }}>
+            <IconButton size="small" onClick={() => setIsExpanded(!isExpanded)} sx={{ color: theme.palette.primary.main, p: 0.5 }}>
                 {isExpanded ? <ExpandLessIcon sx={{ fontSize: 16 }} /> : <ExpandMoreIcon sx={{ fontSize: 16 }} />}
             </IconButton>
         </Box>
@@ -1074,14 +1074,14 @@ const ReportLocation = () => {
 
     // ─── Expanded Details Component ──────────────────────────────────────────────
     const ExpandedDetails = () => (
-        <Box sx={{ p: 1.5, pt: 1.5, borderTop: `1px solid ${alpha("#102c4a", 0.08)}` }}>
+        <Box sx={{ p: 1.5, pt: 1.5, borderTop: `1px solid ${alpha(theme.palette.primary.main, 0.08)}` }}>
             {selectedSession?.remark && (
                 <Chip
                     label={selectedSession.remark}
                     size="small"
                     sx={{
-                        bgcolor: alpha("#102c4a", 0.08),
-                        color: "#102c4a",
+                        bgcolor: alpha(theme.palette.primary.main, 0.08),
+                        color: theme.palette.primary.main,
                         fontSize: "0.5rem",
                         height: 20,
                         mb: 0.75,
@@ -1127,12 +1127,12 @@ const ReportLocation = () => {
         <Box sx={{ 
             p: 1.5, 
             pt: 1.5, 
-            borderTop: `1px solid ${alpha("#102c4a", 0.08)}`,
+            borderTop: `1px solid ${alpha(theme.palette.primary.main, 0.08)}`,
             maxHeight: 220,  // Reduced height for smaller display
             overflowY: "auto",
             "&::-webkit-scrollbar": { width: 3 },
-            "&::-webkit-scrollbar-track": { bgcolor: alpha("#102c4a", 0.05), borderRadius: 2 },
-            "&::-webkit-scrollbar-thumb": { bgcolor: alpha("#102c4a", 0.3), borderRadius: 2 },
+            "&::-webkit-scrollbar-track": { bgcolor: alpha(theme.palette.primary.main, 0.05), borderRadius: 2 },
+            "&::-webkit-scrollbar-thumb": { bgcolor: alpha(theme.palette.primary.main, 0.3), borderRadius: 2 },
         }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 1 }}>
                 <CollectionsIcon sx={{ fontSize: 10, color: "#FF9800" }} />
@@ -1321,13 +1321,13 @@ const ReportLocation = () => {
                                     startIcon={<LocationOnIcon sx={{ fontSize: 14 }} />}
                                     sx={{
                                         fontSize: "0.72rem",
-                                        bgcolor: "#102c4a",
+                                        bgcolor: theme.palette.primary.main,
                                         color: "#fff",
                                         textTransform: "none",
                                         fontWeight: 600,
                                         borderRadius: 1.5,
                                         whiteSpace: "nowrap",
-                                        "&:hover": { bgcolor: "#1b3a5c" }
+                                        "&:hover": { bgcolor: theme.palette.primary.dark }
                                     }}
                                 >
                                     Focus on Map
@@ -1344,7 +1344,7 @@ const ReportLocation = () => {
     if (loading || sessionDetailsLoading) {
         return (
             <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
-                <CircularProgress sx={{ color: "#102c4a" }} />
+                <CircularProgress sx={{ color: theme.palette.primary.main }} />
             </Box>
         );
     }
@@ -1352,9 +1352,9 @@ const ReportLocation = () => {
     if (!selectedSession) {
         return (
             <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", flexDirection: "column", gap: 2 }}>
-                <InfoIcon sx={{ fontSize: 64, color: alpha("#102c4a", 0.3) }} />
+                <InfoIcon sx={{ fontSize: 64, color: alpha(theme.palette.primary.main, 0.3) }} />
                 <Typography variant="h6" color="text.secondary">No session data available</Typography>
-                <Button variant="contained" onClick={() => window.history.back()} sx={{ bgcolor: "#102c4a" }}>
+                <Button variant="contained" onClick={() => window.history.back()} sx={{ bgcolor: theme.palette.primary.main }}>
                     Go Back
                 </Button>
             </Box>
@@ -1367,15 +1367,15 @@ const ReportLocation = () => {
             {/* AppBar */}
             <AppBar position="static" sx={{ flexShrink: 0, bgcolor: "background.paper", boxShadow: "0 1px 5px rgba(0,0,0,0.05)" }}>
                 <Toolbar sx={{ minHeight: { xs: 48, sm: 56 }, px: { xs: 1, sm: 2 } }}>
-                    <IconButton onClick={() => window.history.back()} sx={{ color: "#102c4a" }}>
+                    <IconButton onClick={() => window.history.back()} sx={{ color: theme.palette.primary.main }}>
                         <ArrowBackIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
                     </IconButton>
                     <Box sx={{ flex: 1, ml: 1 }}>
-                        <Typography sx={{ fontSize: { xs: "0.75rem", sm: "0.85rem" }, color: "#102c4a", fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: { xs: "0.75rem", sm: "0.85rem" }, color: theme.palette.primary.main, fontWeight: 600 }}>
                             Location Details
                         </Typography>
                     </Box>
-                    <IconButton onClick={() => setIsDarkMode(!isDarkMode)} sx={{ color: "#102c4a", mr: 1, bgcolor: alpha("#102c4a", 0.1) }}>
+                    <IconButton onClick={() => setIsDarkMode(!isDarkMode)} sx={{ color: theme.palette.primary.main, mr: 1, bgcolor: alpha(theme.palette.primary.main, 0.1) }}>
                         {isDarkMode ? <LightModeIcon sx={{ fontSize: { xs: 18, sm: 20 } }} /> : <DarkModeIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />}
                     </IconButton>
                 </Toolbar>
@@ -1388,7 +1388,7 @@ const ReportLocation = () => {
                 <Box sx={{ position: 'absolute', top: 85, right: 12, zIndex: 1000, display: 'flex', gap: 1 }}>
                     <Paper elevation={2} sx={{ borderRadius: 1.5, overflow: 'hidden' }}>
                         <IconButton onClick={handleMapLayerClick} sx={{ p: 1, bgcolor: 'background.paper', '&:hover': { bgcolor: 'action.hover' } }}>
-                            <LayersIcon sx={{ color: '#102c4a' }} />
+                            <LayersIcon sx={{ color: theme.palette.primary.main }} />
                         </IconButton>
                     </Paper>
                     <Menu
@@ -1414,7 +1414,7 @@ const ReportLocation = () => {
 
                 {sessionDetailsLoading && (
                     <Box sx={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", zIndex: 1000 }}>
-                        <CircularProgress size={40} sx={{ color: "#102c4a" }} />
+                        <CircularProgress size={40} sx={{ color: theme.palette.primary.main }} />
                     </Box>
                 )}
 
@@ -1428,11 +1428,11 @@ const ReportLocation = () => {
                             overflow: "auto",
                             bgcolor: "rgba(255, 255, 255, 0.96)",
                             backdropFilter: "blur(16px)",
-                            border: `1px solid ${alpha("#102c4a", 0.15)}`,
+                            border: `1px solid ${alpha(theme.palette.primary.main, 0.15)}`,
                             boxShadow: "0 2px 12px rgba(0, 0, 0, 0.1)",
                             "&::-webkit-scrollbar": { width: 3 },
-                            "&::-webkit-scrollbar-track": { bgcolor: alpha("#102c4a", 0.05) },
-                            "&::-webkit-scrollbar-thumb": { bgcolor: alpha("#102c4a", 0.3), borderRadius: 2 },
+                            "&::-webkit-scrollbar-track": { bgcolor: alpha(theme.palette.primary.main, 0.05) },
+                            "&::-webkit-scrollbar-thumb": { bgcolor: alpha(theme.palette.primary.main, 0.3), borderRadius: 2 },
                         }}>
                             <CompactHeader />
                             {isExpanded && <ExpandedDetails />}
@@ -1479,8 +1479,8 @@ const ReportLocation = () => {
                       }}
                     >
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: '50%', bgcolor: alpha('#102c4a', 0.15) }}>
-                                <PinDropIcon sx={{ fontSize: 14, color: "#102c4a" }} />
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: '50%', bgcolor: alpha(theme.palette.primary.main, 0.15) }}>
+                                <PinDropIcon sx={{ fontSize: 14, color: theme.palette.primary.main }} />
                             </Box>
                             <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: isDarkMode ? "#fff" : "text.primary", letterSpacing: "0.3px", textTransform: "uppercase" }}>
                                 Map Legend
@@ -1494,7 +1494,7 @@ const ReportLocation = () => {
                     {isLegendOpen && (
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, mt: 0.5 }}>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                            <Box sx={{ width: 18, height: 4, bgcolor: '#102c4a', borderRadius: 2, boxShadow: "0 1px 3px rgba(16, 44, 74, 0.4)" }} />
+                            <Box sx={{ width: 18, height: 4, bgcolor: theme.palette.primary.main, borderRadius: 2, boxShadow: "0 1px 3px rgba(16, 44, 74, 0.4)" }} />
                             <Typography sx={{ fontSize: "0.65rem", fontWeight: 600, color: isDarkMode ? "#ccc" : "text.secondary" }}>Online Route</Typography>
                         </Box>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>

@@ -19,7 +19,7 @@
 //   InputAdornment,
 //   IconButton,
 // } from "@mui/material";
-// import { Add as AddIcon, Edit as EditIcon, Close as CloseIcon } from "@mui/icons-material";
+// import { Add as AddIcon, Edit as EditIcon, Close as CloseIcon, DeleteOutline as DeleteOutlineIcon } from "@mui/icons-material";
 // import { motion, AnimatePresence } from "framer-motion";
 // import axios from "axios";
 // import { toast } from "react-toastify";
@@ -709,7 +709,7 @@ import {
   InputAdornment,
   IconButton,
 } from "@mui/material";
-import { Add as AddIcon, Edit as EditIcon, Close as CloseIcon } from "@mui/icons-material";
+import { Add as AddIcon, Edit as EditIcon, Close as CloseIcon, DeleteOutline as DeleteOutlineIcon } from "@mui/icons-material";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -731,13 +731,37 @@ const PlanModal = ({
   const [isCustomPlan, setIsCustomPlan] = useState(false);
   const [customPlanName, setCustomPlanName] = useState("");
   const [localPlanData, setLocalPlanData] = useState({ ...planData });
+  const [descriptionPoints, setDescriptionPoints] = useState([""]);
 
   const isEditMode = !!planData?._id;
+
+  const parseDescriptionToPoints = (desc) => {
+    if (!desc || typeof desc !== "string") return [""];
+    const trimmed = desc.trim();
+    if (!trimmed) return [""];
+    if (/(?:^|\s)-\s+/.test(trimmed)) {
+      const parts = trimmed
+        .split(/\s*-\s+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      return parts.length > 0 ? parts : [""];
+    }
+    const lines = trimmed
+      .split(/\r?\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    return lines.length > 0 ? lines : [""];
+  };
 
   // Sync localPlanData when planData changes from parent
   useEffect(() => {
     if (show) {
       setLocalPlanData({ ...planData });
+      if (Array.isArray(planData?.points) && planData.points.length > 0) {
+        setDescriptionPoints(planData.points);
+      } else {
+        setDescriptionPoints(parseDescriptionToPoints(planData?.description));
+      }
       if (!isEditMode) {
         setIsCustomPlan(false);
         setCustomPlanName("");
@@ -770,6 +794,35 @@ const PlanModal = ({
     setLocalPlanData({ ...localPlanData, name: value });
   };
 
+  const handlePointChange = (index, value) => {
+    const updated = [...descriptionPoints];
+    updated[index] = value;
+    setDescriptionPoints(updated);
+    if (error) setError("");
+  };
+
+  const handleAddPoint = () => {
+    setDescriptionPoints((prev) => [...prev, ""]);
+  };
+
+  const handleRemovePoint = (index) => {
+    if (descriptionPoints.length <= 1) {
+      setDescriptionPoints([""]);
+      return;
+    }
+    setDescriptionPoints((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const getCleanPoints = () =>
+    descriptionPoints
+      .map((p) => p.trim().replace(/^-\s*/, ""))
+      .filter(Boolean);
+
+  const getFormattedDescription = () => {
+    const nonEmpty = getCleanPoints();
+    return nonEmpty.map((p) => `- ${p}`).join(" ");
+  };
+
   const validateForm = () => {
     if (!localPlanData.name) {
       setError("Plan type is required");
@@ -779,8 +832,8 @@ const PlanModal = ({
       setError("Duration is required");
       return false;
     }
-    if (!localPlanData.description) {
-      setError("Description is required");
+    if (!getFormattedDescription()) {
+      setError("At least one plan point is required");
       return false;
     }
     if (!localPlanData.maxUsers && localPlanData.maxUsers !== 0) {
@@ -806,7 +859,8 @@ const PlanModal = ({
       const payload = {
         name: localPlanData.name,
         duration: localPlanData.duration,
-        description: localPlanData.description,
+        description: getFormattedDescription(),
+        points: getCleanPoints(),
         maxUsers: parseInt(localPlanData.maxUsers),
         price: parseFloat(localPlanData.price),
         status: localPlanData.status || "active",
@@ -851,6 +905,7 @@ const PlanModal = ({
       };
       setLocalPlanData(resetData);
       setPlanData(resetData);
+      setDescriptionPoints([""]);
       setCustomPlanName("");
       setIsCustomPlan(false);
       
@@ -884,6 +939,7 @@ const PlanModal = ({
     };
     setLocalPlanData(resetData);
     setPlanData(resetData);
+    setDescriptionPoints([""]);
     setCustomPlanName("");
     setIsCustomPlan(false);
     setError("");
@@ -1121,43 +1177,84 @@ const PlanModal = ({
                 </TextField>
               </Grid>
 
-              {/* Description */}
+              {/* Plan Points (Description Lines) */}
               <Grid item xs={12}>
-                <TextField
-                  fullWidth
-                  name="description"
-                  label="Description"
-                  value={localPlanData.description || ""}
-                  onChange={handleChange}
-                  placeholder="Enter plan description"
-                  multiline
-                  rows={2}
-                  size="small"
-                  disabled={loading}
-                  helperText="Mandatory: Start each feature item with a hyphen and a space '- ' (e.g., - 10 Users)"
-                  FormHelperTextProps={{
-                    sx: {
-                      fontSize: '0.72rem',
-                      fontWeight: 500,
-                      color: theme.palette.text.secondary,
-                      mt: 0.5,
-                    }
-                  }}
-                  sx={{
-                    '& .MuiInputLabel-root': {
-                      fontSize: { xs: '0.8rem', sm: '0.85rem' },
-                    },
-                    '& .MuiInputBase-input': {
-                      fontSize: { xs: '0.8rem', sm: '0.85rem' },
-                    },
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 1.5,
-                      '&:hover fieldset': {
-                        borderColor: theme.palette.primary.main,
-                      },
-                    },
-                  }}
-                />
+                <Typography
+                  variant="caption"
+                  fontWeight={600}
+                  color="text.secondary"
+                  sx={{ display: "block", mb: 1, fontSize: { xs: "0.75rem", sm: "0.8rem" } }}
+                >
+                  Plan Points / Description *
+                </Typography>
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                  {descriptionPoints.map((point, idx) => (
+                    <Box key={idx} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <TextField
+                        fullWidth
+                        value={point}
+                        onChange={(e) => handlePointChange(idx, e.target.value)}
+                        placeholder={`Point ${idx + 1} (e.g., Add up to 10 users)`}
+                        size="small"
+                        disabled={loading}
+                        sx={{
+                          '& .MuiInputBase-input': {
+                            fontSize: { xs: '0.8rem', sm: '0.85rem' },
+                          },
+                          '& .MuiOutlinedInput-root': {
+                            borderRadius: 1.5,
+                            '&:hover fieldset': {
+                              borderColor: theme.palette.primary.main,
+                            },
+                          },
+                        }}
+                      />
+                      {descriptionPoints.length > 1 && (
+                        <IconButton
+                          size="small"
+                          onClick={() => handleRemovePoint(idx)}
+                          disabled={loading}
+                          aria-label="Remove point"
+                          sx={{
+                            color: theme.palette.error.main,
+                            border: "1px solid",
+                            borderColor: alpha(theme.palette.error.main, 0.3),
+                            borderRadius: 1.5,
+                            width: 36,
+                            height: 36,
+                            flexShrink: 0,
+                            "&:hover": {
+                              bgcolor: alpha(theme.palette.error.main, 0.08),
+                            },
+                          }}
+                        >
+                          <DeleteOutlineIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      )}
+                      {idx === descriptionPoints.length - 1 && (
+                        <IconButton
+                          size="small"
+                          onClick={handleAddPoint}
+                          disabled={loading}
+                          aria-label="Add point"
+                          sx={{
+                            color: "white",
+                            bgcolor: theme.palette.primary.main,
+                            borderRadius: 1.5,
+                            width: 36,
+                            height: 36,
+                            flexShrink: 0,
+                            "&:hover": {
+                              bgcolor: theme.palette.primary.dark,
+                            },
+                          }}
+                        >
+                          <AddIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      )}
+                    </Box>
+                  ))}
+                </Box>
               </Grid>
 
               {/* Max Users */}
