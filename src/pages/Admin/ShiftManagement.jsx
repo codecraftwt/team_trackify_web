@@ -80,6 +80,7 @@ import { getUsersUnderAdmin } from "../../redux/slices/userSlice";
 import { toast } from "react-toastify";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { theme } from "../../theme";
 
 // Helper: Determine icon, colors, and badge for shift category
 const getShiftDetails = (shiftName = "", startTime = "") => {
@@ -100,50 +101,50 @@ const getShiftDetails = (shiftName = "", startTime = "") => {
     return {
       type: "Morning Shift",
       icon: <WbSunnyIcon sx={{ fontSize: 18 }} />,
-      color: "#d97706",
-      bgLight: "#fffbeb",
-      borderAccent: "#fde68a",
-      pillBg: "#fef3c7",
+      color: theme.palette.warning.main,
+      bgLight: alpha(theme.palette.warning.light, 0.12),
+      borderAccent: alpha(theme.palette.warning.light, 0.4),
+      pillBg: alpha(theme.palette.warning.light, 0.18),
     };
   }
   if (name.includes("evening") || name.includes("afternoon") || (hours >= 12 && hours < 18 && !name.includes("night"))) {
     return {
       type: "Evening Shift",
       icon: <EveningIcon sx={{ fontSize: 18 }} />,
-      color: "#2563eb",
-      bgLight: "#eff6ff",
-      borderAccent: "#bfdbfe",
-      pillBg: "#dbeafe",
+      color: theme.palette.primary.main,
+      bgLight: alpha(theme.palette.primary.main, 0.08),
+      borderAccent: alpha(theme.palette.primary.main, 0.25),
+      pillBg: alpha(theme.palette.primary.main, 0.12),
     };
   }
   if (name.includes("night") || hours >= 18 || hours < 5) {
     return {
       type: "Night Shift",
       icon: <NightsStayIcon sx={{ fontSize: 18 }} />,
-      color: "#7c3aed",
-      bgLight: "#f5f3ff",
-      borderAccent: "#ddd6fe",
-      pillBg: "#ede9fe",
+      color: theme.palette.primary.dark,
+      bgLight: alpha(theme.palette.primary.dark, 0.08),
+      borderAccent: alpha(theme.palette.primary.dark, 0.25),
+      pillBg: alpha(theme.palette.primary.dark, 0.14),
     };
   }
   if (name.includes("test") || name.includes("demo")) {
     return {
       type: "Test Shift",
       icon: <ScienceIcon sx={{ fontSize: 18 }} />,
-      color: "#059669",
-      bgLight: "#ecfdf5",
-      borderAccent: "#a7f3d0",
-      pillBg: "#d1fae5",
+      color: theme.palette.secondary.main,
+      bgLight: alpha(theme.palette.secondary.main, 0.08),
+      borderAccent: alpha(theme.palette.secondary.main, 0.25),
+      pillBg: alpha(theme.palette.secondary.main, 0.12),
     };
   }
 
   return {
     type: "General Shift",
     icon: <ScheduleIcon sx={{ fontSize: 18 }} />,
-    color: "#102c4a",
-    bgLight: "#f8fafc",
-    borderAccent: "#cbd5e1",
-    pillBg: "#f1f5f9",
+    color: theme.palette.primary.main,
+    bgLight: theme.palette.background.paper,
+    borderAccent: theme.palette.divider,
+    pillBg: alpha(theme.palette.primary.main, 0.08),
   };
 };
 

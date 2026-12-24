@@ -16,6 +16,7 @@ import {
   Stack,
   Tooltip,
   LinearProgress,
+  useTheme,
 } from "@mui/material";
 import {
   LockRounded as LockIcon,
@@ -33,6 +34,7 @@ import { resetPassword } from "../../redux/slices/userSlice";
 import { toast, ToastContainer } from "react-toastify";
 
 const ResetPasswordProfile = () => {
+  const theme = useTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -265,8 +267,8 @@ const ResetPasswordProfile = () => {
                   width: 52,
                   height: 52,
                   borderRadius: "16px",
-                  bgcolor: "#eef4fa",
-                  color: "#102c4a",
+                  bgcolor: alpha(theme.palette.primary.main, 0.08),
+                  color: theme.palette.primary.main,
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -281,7 +283,7 @@ const ResetPasswordProfile = () => {
                 variant="h5"
                 sx={{
                   fontWeight: 800,
-                  color: "#0f172a",
+                  color: theme.palette.text.primary,
                   fontSize: { xs: "1.35rem", sm: "1.45rem" },
                   letterSpacing: "-0.02em",
                 }}
@@ -380,14 +382,14 @@ const ResetPasswordProfile = () => {
                         fontSize: "0.88rem",
                         borderColor: "#e2e8f0",
                         transition: "all 0.2s ease",
-                        "&:hover fieldset": { borderColor: "#102c4a" },
-                        "&.Mui-focused fieldset": { borderColor: "#102c4a", borderWidth: "1.5px" },
+                        "&:hover fieldset": { borderColor: theme.palette.primary.main },
+                        "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main, borderWidth: "1.5px" },
                       },
                     }}
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
-                          <LockIcon sx={{ color: "#102c4a", fontSize: 18 }} />
+                          <LockIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
                         </InputAdornment>
                       ),
                       endAdornment: (
@@ -425,14 +427,14 @@ const ResetPasswordProfile = () => {
                         fontSize: "0.88rem",
                         borderColor: "#e2e8f0",
                         transition: "all 0.2s ease",
-                        "&:hover fieldset": { borderColor: "#102c4a" },
-                        "&.Mui-focused fieldset": { borderColor: "#102c4a", borderWidth: "1.5px" },
+                        "&:hover fieldset": { borderColor: theme.palette.primary.main },
+                        "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main, borderWidth: "1.5px" },
                       },
                     }}
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
-                          <KeyIcon sx={{ color: "#102c4a", fontSize: 18 }} />
+                          <KeyIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
                         </InputAdornment>
                       ),
                       endAdornment: (
@@ -497,14 +499,14 @@ const ResetPasswordProfile = () => {
                         fontSize: "0.88rem",
                         borderColor: "#e2e8f0",
                         transition: "all 0.2s ease",
-                        "&:hover fieldset": { borderColor: "#102c4a" },
-                        "&.Mui-focused fieldset": { borderColor: "#102c4a", borderWidth: "1.5px" },
+                        "&:hover fieldset": { borderColor: theme.palette.primary.main },
+                        "&.Mui-focused fieldset": { borderColor: theme.palette.primary.main, borderWidth: "1.5px" },
                       },
                     }}
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
-                          <ShieldIcon sx={{ color: "#102c4a", fontSize: 18 }} />
+                          <ShieldIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
                         </InputAdornment>
                       ),
                       endAdornment: (
@@ -589,11 +591,11 @@ const ResetPasswordProfile = () => {
                     fontWeight: 700,
                     fontSize: "0.88rem",
                     textTransform: "none",
-                    bgcolor: "#102c4a",
+                    bgcolor: theme.palette.primary.main,
                     color: "#ffffff",
                     boxShadow: "0 4px 12px rgba(16, 44, 74, 0.25)",
                     "&:hover": {
-                      bgcolor: "#1e4f7a",
+                      bgcolor: theme.palette.primary.dark,
                       boxShadow: "0 6px 16px rgba(16, 44, 74, 0.32)",
                     },
                     "&.Mui-disabled": {
@@ -630,8 +632,8 @@ const ResetPasswordProfile = () => {
                   py: 0.6,
                   px: 1.5,
                   "&:hover": {
-                    color: "#102c4a",
-                    bgcolor: alpha("#102c4a", 0.06),
+                    color: theme.palette.primary.main,
+                    bgcolor: alpha(theme.palette.primary.main, 0.06),
                   },
                 }}
               >
@@ -645,4 +647,4 @@ const ResetPasswordProfile = () => {
   );
 };
 
-export default ResetPasswordProfile;
+export default ResetPasswordProfile;

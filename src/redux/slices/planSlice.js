@@ -415,12 +415,14 @@ const planSlice = createSlice({
         state.loading = false;
         const updatedPlan = action.payload?.plan || action.payload;
         if (updatedPlan?._id) {
-          const index = state.plansList.findIndex(
-            (plan) => plan._id === updatedPlan._id
-          );
-          if (index !== -1) {
-            state.plansList[index] = updatedPlan;
-          }
+          state.plansList = state.plansList.map((plan) => {
+            if (plan._id === updatedPlan._id) {
+              return updatedPlan;
+            }
+            return updatedPlan.isRecommended
+              ? { ...plan, isRecommended: false }
+              : plan;
+          });
         }
       })
       .addCase(updatePlan.rejected, (state, action) => {

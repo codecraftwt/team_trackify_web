@@ -49,6 +49,7 @@ import {
   Edit as EditIcon,
   Visibility as VisibilityIcon,
   CalendarToday as CalendarIcon,
+  Close as CloseIcon,
   CheckCircle as CheckCircleIcon,
   Cancel as CancelIcon,
   GridView as GridViewIcon,
@@ -2327,199 +2328,270 @@ const UserManagement = () => {
         anchorEl={dateFilterAnchor}
         open={Boolean(dateFilterAnchor)}
         onClose={handleDateFilterClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        MenuListProps={{ sx: { p: 0 } }}
         PaperProps={{
           sx: {
-            p: 2,
-            width: { xs: 240, sm: 270 },
-            borderRadius: { xs: 2, sm: 3 },
-            boxShadow: 3,
+            mt: 0.75,
+            p: 0,
+            width: { xs: 'calc(100vw - 32px)', sm: 280 },
+            maxWidth: 300,
+            borderRadius: 3,
+            overflow: 'hidden',
+            bgcolor: '#FFFFFF',
+            boxShadow: '0 16px 40px rgba(84, 65, 97, 0.18)',
             border: '1px solid',
-            borderColor: alpha(theme.palette.primary.main, 0.1),
+            borderColor: alpha(theme.palette.primary.main, 0.14),
           },
         }}
       >
         <LocalizationProvider dateAdapter={AdapterDateFns}>
-          <Box sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 0.5,
-            p: 0.5,
-            minWidth: 180,
-          }}>
-            <Box>
-              <Typography
-                variant="caption"
+          <Box
+            sx={{
+              px: 1.5,
+              py: 0.9,
+              bgcolor: theme.palette.primary.main,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Box
                 sx={{
-                  fontSize: '0.65rem',
-                  fontWeight: 600,
-                  color: theme.palette.primary.main,
-                  mb: 0.2,
-                  lineHeight: 1,
-                  display: 'block',
+                  width: 24,
+                  height: 24,
+                  borderRadius: 1.25,
+                  bgcolor: alpha(theme.palette.warning.light, 0.2),
+                  color: theme.palette.warning.light,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                Start
+                <CalendarIcon sx={{ fontSize: 14 }} />
+              </Box>
+              <Typography sx={{ color: '#FFFFFF', fontWeight: 700, fontSize: '0.8rem' }}>
+                Filter by Date
+              </Typography>
+            </Box>
+            <IconButton
+              size="small"
+              onClick={handleDateFilterClose}
+              sx={{ color: 'rgba(255,255,255,0.75)', p: 0.35, '&:hover': { color: '#FFFFFF', bgcolor: 'rgba(255,255,255,0.12)' } }}
+            >
+              <CloseIcon sx={{ fontSize: 15 }} />
+            </IconButton>
+          </Box>
+
+          <Box sx={{ p: 1.25 }}>
+            {/* Quick Presets */}
+            <Box sx={{ display: 'flex', gap: 0.6, mb: 1, flexWrap: 'wrap' }}>
+              {[
+                {
+                  label: 'Today',
+                  apply: () => {
+                    const now = new Date();
+                    setStartDate(now);
+                    setEndDate(now);
+                  },
+                },
+                {
+                  label: 'Last 7 Days',
+                  apply: () => {
+                    const end = new Date();
+                    const start = new Date();
+                    start.setDate(end.getDate() - 6);
+                    setStartDate(start);
+                    setEndDate(end);
+                  },
+                },
+                {
+                  label: 'This Month',
+                  apply: () => {
+                    const end = new Date();
+                    const start = new Date(end.getFullYear(), end.getMonth(), 1);
+                    setStartDate(start);
+                    setEndDate(end);
+                  },
+                },
+              ].map((preset) => (
+                <Chip
+                  key={preset.label}
+                  label={preset.label}
+                  size="small"
+                  onClick={preset.apply}
+                  sx={{
+                    height: 24,
+                    fontSize: '0.68rem',
+                    fontWeight: 600,
+                    bgcolor: alpha(theme.palette.primary.main, 0.06),
+                    color: theme.palette.primary.main,
+                    border: '1px solid',
+                    borderColor: alpha(theme.palette.primary.main, 0.16),
+                    cursor: 'pointer',
+                    '&:hover': {
+                      bgcolor: theme.palette.primary.main,
+                      color: '#FFFFFF',
+                    },
+                  }}
+                />
+              ))}
+            </Box>
+
+            <Box sx={{ mb: 0.9 }}>
+              <Typography
+                variant="caption"
+                sx={{ display: 'block', fontSize: '0.66rem', color: theme.palette.text.primary, fontWeight: 700, mb: 0.3 }}
+              >
+                Start Date
               </Typography>
               <DatePicker
                 value={startDate}
                 onChange={setStartDate}
                 slotProps={{
                   textField: {
-                    size: "small",
+                    size: 'small',
                     fullWidth: true,
-                    placeholder: "Start",
                     sx: {
-                      '& .MuiInputBase-root': {
-                        height: 18,
-                        fontSize: '0.65rem',
-                        borderRadius: '4px',
+                      '& .MuiPickersOutlinedInput-root, & .MuiOutlinedInput-root': {
+                        height: 32,
+                        minHeight: 32,
+                        borderRadius: 1.5,
+                        bgcolor: '#FAF6F8',
+                        fontSize: '0.74rem',
+                        '& fieldset': { borderColor: alpha(theme.palette.primary.main, 0.2) },
+                        '&:hover fieldset': { borderColor: theme.palette.primary.main },
+                        '&.Mui-focused fieldset': { borderColor: theme.palette.primary.main, borderWidth: '1.5px' },
                       },
-                      '& .MuiInputBase-input': {
-                        padding: '1px 5px !important',
-                      },
-                      '& .MuiInputBase-input::placeholder': {
-                        fontSize: '0.6rem',
-                        opacity: 0.6,
-                      },
-                      '& fieldset': {
-                        borderWidth: '1px',
-                      }
-                    }
-                  },
-                  inputAdornment: {
-                    sx: {
-                      '& .MuiSvgIcon-root': {
-                        fontSize: '0.8rem',
-                      }
-                    }
+                      '& .MuiPickersSectionList-root': { py: 0.35, fontSize: '0.74rem', color: theme.palette.text.primary },
+                      '& .MuiInputBase-input': { fontSize: '0.74rem', py: 0.35, color: theme.palette.text.primary, fontWeight: 500 },
+                      '& .MuiIconButton-root': { color: theme.palette.primary.main, p: 0.4 },
+                      '& .MuiSvgIcon-root': { fontSize: 16 },
+                    },
                   },
                   popper: {
                     sx: {
-                      '& .MuiDateCalendar-root': {
-                        width: 240,
-                        height: 'auto',
+                      '& .MuiPaper-root': {
+                        borderRadius: 3,
+                        boxShadow: '0 16px 40px rgba(84, 65, 97, 0.2)',
+                        border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
                       },
-                      '& .MuiPickersCalendarHeader-root': {
-                        paddingLeft: '8px',
-                        paddingRight: '8px',
+                      '& .MuiPickersDay-root.Mui-selected': {
+                        bgcolor: `${theme.palette.primary.main} !important`,
+                        color: '#FFFFFF',
+                        fontWeight: 700,
                       },
-                      '& .MuiDayCalendar-weekDayLabel': {
-                        width: 28,
-                        height: 28,
-                        fontSize: '0.65rem',
+                      '& .MuiPickersDay-today': {
+                        borderColor: `${theme.palette.warning.light} !important`,
                       },
-                      '& .MuiPickersDay-root': {
-                        width: 28,
-                        height: 28,
-                        fontSize: '0.7rem',
-                      },
-                      '& .MuiDayCalendar-slideTransition': {
-                        minHeight: 180,
-                      },
-                    }
-                  }
+                    },
+                  },
                 }}
               />
             </Box>
 
-            <Box>
+            <Box sx={{ mb: 1.1 }}>
               <Typography
                 variant="caption"
-                sx={{
-                  fontSize: '0.65rem',
-                  fontWeight: 600,
-                  color: theme.palette.primary.main,
-                  mb: 0.2,
-                  lineHeight: 1,
-                  display: 'block',
-                }}
+                sx={{ display: 'block', fontSize: '0.66rem', color: theme.palette.text.primary, fontWeight: 700, mb: 0.3 }}
               >
-                End
+                End Date
               </Typography>
               <DatePicker
                 value={endDate}
                 onChange={setEndDate}
                 slotProps={{
                   textField: {
-                    size: "small",
+                    size: 'small',
                     fullWidth: true,
-                    placeholder: "End",
                     sx: {
-                      '& .MuiInputBase-root': {
-                        height: 18,
-                        fontSize: '0.65rem',
-                        borderRadius: '4px',
+                      '& .MuiPickersOutlinedInput-root, & .MuiOutlinedInput-root': {
+                        height: 32,
+                        minHeight: 32,
+                        borderRadius: 1.5,
+                        bgcolor: '#FAF6F8',
+                        fontSize: '0.74rem',
+                        '& fieldset': { borderColor: alpha(theme.palette.primary.main, 0.2) },
+                        '&:hover fieldset': { borderColor: theme.palette.primary.main },
+                        '&.Mui-focused fieldset': { borderColor: theme.palette.primary.main, borderWidth: '1.5px' },
                       },
-                      '& .MuiInputBase-input': {
-                        padding: '1px 5px !important',
-                      },
-                      '& .MuiInputBase-input::placeholder': {
-                        fontSize: '0.6rem',
-                        opacity: 0.6,
-                      },
-                      '& fieldset': {
-                        borderWidth: '1px',
-                      }
-                    }
-                  },
-                  inputAdornment: {
-                    sx: {
-                      '& .MuiSvgIcon-root': {
-                        fontSize: '0.8rem',
-                      }
-                    }
+                      '& .MuiPickersSectionList-root': { py: 0.35, fontSize: '0.74rem', color: theme.palette.text.primary },
+                      '& .MuiInputBase-input': { fontSize: '0.74rem', py: 0.35, color: theme.palette.text.primary, fontWeight: 500 },
+                      '& .MuiIconButton-root': { color: theme.palette.primary.main, p: 0.4 },
+                      '& .MuiSvgIcon-root': { fontSize: 16 },
+                    },
                   },
                   popper: {
                     sx: {
-                      '& .MuiDateCalendar-root': {
-                        width: 240,
-                        height: 'auto',
+                      '& .MuiPaper-root': {
+                        borderRadius: 3,
+                        boxShadow: '0 16px 40px rgba(84, 65, 97, 0.2)',
+                        border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
                       },
-                      '& .MuiPickersCalendarHeader-root': {
-                        paddingLeft: '8px',
-                        paddingRight: '8px',
+                      '& .MuiPickersDay-root.Mui-selected': {
+                        bgcolor: `${theme.palette.primary.main} !important`,
+                        color: '#FFFFFF',
+                        fontWeight: 700,
                       },
-                      '& .MuiDayCalendar-weekDayLabel': {
-                        width: 28,
-                        height: 28,
-                        fontSize: '0.65rem',
+                      '& .MuiPickersDay-today': {
+                        borderColor: `${theme.palette.warning.light} !important`,
                       },
-                      '& .MuiPickersDay-root': {
-                        width: 28,
-                        height: 28,
-                        fontSize: '0.7rem',
-                      },
-                      '& .MuiDayCalendar-slideTransition': {
-                        minHeight: 180,
-                      },
-                    }
-                  }
+                    },
+                  },
                 }}
               />
             </Box>
 
-            <Box sx={{ mt: { xs: 0.5, sm: 0.3 } }}>
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 0.75,
+                pt: 1,
+                borderTop: '1px solid',
+                borderColor: alpha(theme.palette.primary.main, 0.1),
+              }}
+            >
+              <Button
+                fullWidth
+                size="small"
+                variant="outlined"
+                onClick={clearDateFilter}
+                sx={{
+                  fontSize: '0.72rem',
+                  fontWeight: 600,
+                  color: theme.palette.text.secondary,
+                  borderColor: alpha(theme.palette.primary.main, 0.25),
+                  borderRadius: '999px',
+                  height: 30,
+                  textTransform: 'none',
+                  '&:hover': {
+                    borderColor: theme.palette.primary.main,
+                    bgcolor: alpha(theme.palette.primary.main, 0.04),
+                  },
+                }}
+              >
+                Clear
+              </Button>
               <Button
                 fullWidth
                 size="small"
                 variant="contained"
                 onClick={applyDateFilter}
                 sx={{
-                  fontSize: { xs: '0.78rem', sm: '0.75rem' },
-                  fontWeight: 700,
-                  py: { xs: 1.5, sm: 1.3 },
-                  height: { xs: 42, sm: 40 },
-                  lineHeight: 1,
+                  fontSize: '0.72rem',
+                  fontWeight: 600,
+                  borderRadius: '999px',
+                  height: 30,
                   textTransform: 'none',
-                  borderRadius: '8px',
-                  boxShadow: 1,
+                  boxShadow: 'none',
                   bgcolor: theme.palette.primary.main,
                   color: theme.palette.primary.contrastText,
                   '&:hover': {
                     bgcolor: theme.palette.primary.dark,
-                    boxShadow: 2,
+                    boxShadow: 'none',
                   },
-                  transition: 'all 0.15s ease',
                 }}
               >
                 Apply

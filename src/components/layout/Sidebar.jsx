@@ -311,7 +311,7 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
         width: isMobile ? getMobileWidth() : (collapsed ? 72 : 270), // Slightly wider sidebar for premium feel
         display: 'flex',
         flexDirection: 'column',
-        background: '#102c4a', // Global primary color
+        background: theme.palette.primary.main, // Global primary color
         color: '#f8fafc',
         transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
         overflowX: 'hidden',
@@ -450,8 +450,8 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
                   sx={{
                     mt: 0.2,
                     fontSize: isMobile ? '0.65rem' : '0.7rem',
-                    fontWeight: 500,
-                    color: 'secondary.main',
+                    fontWeight: 600,
+                    color: 'warning.light',
                     textTransform: 'uppercase',
                     letterSpacing: '1px',
                     display: 'block',
@@ -652,7 +652,7 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
                         transform: 'translateY(-50%)',
                         width: 4,
                         height: '50%',
-                        bgcolor: '#102c4a',
+                        bgcolor: 'primary.main',
                         borderRadius: '0 4px 4px 0',
                       }}
                     />
@@ -661,7 +661,7 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
                   <ListItemIcon
                     sx={{
                       minWidth: collapsed && !isMobile ? 'auto' : (isMobile ? 32 : 36),
-                      color: active && !collapsed && !isMobile ? '#102c4a' : (active ? 'secondary.main' : 'rgba(255,255,255,0.7)'),
+                      color: active && !collapsed && !isMobile ? 'primary.main' : (active ? 'warning.light' : 'rgba(255,255,255,0.7)'),
                       transition: 'color 0.3s ease',
                       '& svg': {
                         fontSize: isMobile ? '1.1rem' : '1.25rem',
@@ -682,7 +682,7 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
                       primaryTypographyProps={{
                         fontWeight: active ? 800 : 500,
                         fontSize: isMobile ? '0.75rem' : '0.85rem',
-                        color: active && !collapsed && !isMobile ? '#102c4a' : (active ? '#FFFFFF' : 'rgba(255,255,255,0.85)'),
+                        color: active && !collapsed && !isMobile ? 'primary.main' : (active ? '#FFFFFF' : 'rgba(255,255,255,0.85)'),
                         letterSpacing: '0.3px',
                       }}
                       sx={{ ml: isMobile ? 0.5 : 0.5, position: 'relative', zIndex: 1 }}

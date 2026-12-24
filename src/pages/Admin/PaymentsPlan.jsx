@@ -711,12 +711,23 @@ const CancelSubscriptionDialog = ({ open, onClose, onConfirm, isCancelling, plan
 // ─────────────────────────────────────────────────────────────
 const PaymentPlans = () => {
   const theme = useTheme();
-  const renderPlanDescription = (description) => {
-    if (!description) return null;
-    const parts = description.split(/\s*-\s+/).map((p) => p.trim()).filter(Boolean);
+  const renderPlanDescription = (description, darkCard = false, points = []) => {
+    const cleanPoints = Array.isArray(points) && points.length > 0
+      ? points.map((p) => String(p).trim()).filter(Boolean)
+      : null;
+    if (!cleanPoints && !description) return null;
+    const parts = cleanPoints || description.split(/\s*-\s+/).map((p) => p.trim()).filter(Boolean);
     if (parts.length <= 1) {
       return (
-        <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.7rem", mb: 1, display: "block" }}>
+        <Typography
+          variant="caption"
+          sx={{
+            fontSize: "0.74rem",
+            mb: 1,
+            display: "block",
+            color: darkCard ? "#EDD3FA" : "text.secondary",
+          }}
+        >
           {description}
         </Typography>
       );
@@ -724,9 +735,23 @@ const PaymentPlans = () => {
     return (
       <Box sx={{ mb: 1, textAlign: "left", width: "100%" }}>
         {parts.map((part, idx) => (
-          <Box key={idx} sx={{ display: "flex", alignItems: "flex-start", gap: 0.6, mb: 0.35 }}>
-            <CheckIcon sx={{ color: theme.palette.success.main, fontSize: 13, mt: 0.2, flexShrink: 0 }} />
-            <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.7rem", lineHeight: 1.3 }}>
+          <Box key={idx} sx={{ display: "flex", alignItems: "flex-start", gap: 0.75, mb: 0.5 }}>
+            <CheckIcon
+              sx={{
+                color: darkCard ? "#CEA72C" : theme.palette.success.main,
+                fontSize: 14,
+                mt: 0.2,
+                flexShrink: 0,
+              }}
+            />
+            <Typography
+              variant="caption"
+              sx={{
+                fontSize: "0.74rem",
+                lineHeight: 1.4,
+                color: darkCard ? "rgba(255, 255, 255, 0.9)" : "text.secondary",
+              }}
+            >
               {part}
             </Typography>
           </Box>
@@ -1412,7 +1437,7 @@ const PaymentPlans = () => {
       ? !hasActiveSubscription  // add-ons only work with an active (non-expired) subscription
       : hasActiveSubscription && !isCurrentPlan; // other plans disabled only when user has active sub
 
-    const isRecommended = plan.name === "Enterprise Plan" && !isAddOn;
+    const isRecommended = Boolean(plan.isRecommended) && !isAddOn;
     const hasCouponApplied = appliedCouponData && selectedPlanForCoupon?._id === plan._id;
 
     return (
@@ -1426,17 +1451,18 @@ const PaymentPlans = () => {
           <Card elevation={0} sx={{
               position: "relative",
               overflow: "hidden",
-              borderRadius: 2,
+              borderRadius: 3,
+              bgcolor: "#534360",
               border: "1px solid",
-              borderColor: isRecommended
-                ? theme.palette.primary.main
-                : isActivePlan
-                  ? theme.palette.primary.main
-                  : alpha(theme.palette.divider, 0.5),
-              boxShadow: "none",
+              borderColor: isActivePlan
+                ? "#10b981"
+                : isRecommended
+                  ? "#CEA72C"
+                  : "rgba(206, 167, 44, 0.45)",
+              boxShadow: "0 14px 32px rgba(26, 22, 29, 0.14)",
               transition: "all 0.3s ease",
               // ✅ Disabled (greyed out) when subscription expired or plan not applicable
-              opacity: isDisabled ? 0.7 : 1,
+              opacity: isDisabled ? 0.72 : 1,
               cursor: isDisabled ? "not-allowed" : "pointer",
               height: "100%",
               display: "flex",
@@ -1444,38 +1470,12 @@ const PaymentPlans = () => {
               "&:hover": !isDisabled
                 ? {
                     transform: "translateY(-4px)",
-                    boxShadow: isRecommended
-                      ? `0 16px 30px -10px ${alpha(theme.palette.primary.main, 0.5)}`
-                      : `0 10px 24px -6px ${alpha(theme.palette.primary.main, 0.3)}`,
-                    borderColor: theme.palette.primary.main,
+                    boxShadow: "0 18px 36px -10px rgba(83, 67, 96, 0.45)",
+                    borderColor: "#CEA72C",
                   }
                 : {},
             }}
           >
-            {isRecommended && (
-              <Box
-                sx={{
-                  position: "absolute",
-                  top: 14,
-                  left: -28,
-                  zIndex: 10,
-                  color: "text.primary",
-                  fontWeight: 600,
-                  fontSize: "0.58rem",
-                  py: 0.3,
-                  px: 2.2,
-                  transform: "rotate(-45deg)",
-                  boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                  textTransform: "capitalize",
-                  letterSpacing: "0.3px",
-                  width: "105px",
-                  textAlign: "center",
-                }}
-              >
-                Recommended
-              </Box>
-            )}
-
             {isCurrentPlan && isSubscriptionExpired && (
               <Box
                 sx={{
@@ -1528,22 +1528,58 @@ const PaymentPlans = () => {
               </Box>
             )}
 
-            <CardContent sx={{ p: 2, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5, pr: (isActivePlan || (isCurrentPlan && isSubscriptionExpired)) ? 6 : 0 }}>
+            {isRecommended && !isActivePlan && !(isCurrentPlan && isSubscriptionExpired) && (
+              <Box
+                sx={{
+                  position: "absolute",
+                  top: 18,
+                  right: -36,
+                  zIndex: 10,
+                  background: "linear-gradient(135deg, #CEA72C 0%, #a88416 100%)",
+                  color: "#1A161D",
+                  fontWeight: 800,
+                  fontSize: "0.52rem",
+                  py: 0.5,
+                  px: 1,
+                  transform: "rotate(45deg)",
+                  boxShadow: "0 2px 8px rgba(206, 167, 44, 0.45)",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.6px",
+                  width: "140px",
+                  textAlign: "center",
+                  pointerEvents: "none",
+                }}
+              >
+                RECOMMENDED
+              </Box>
+            )}
+
+            <CardContent sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5, pr: (isActivePlan || (isCurrentPlan && isSubscriptionExpired) || isRecommended) ? 6 : 0 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                  <Avatar sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), color: theme.palette.primary.main, width: 32, height: 32 }}>
+                  <Avatar sx={{ bgcolor: "rgba(206, 167, 44, 0.16)", color: "#CEA72C", width: 32, height: 32 }}>
                     {isAddOn ? <AddIcon sx={{ fontSize: 18 }} /> : <CreditCardIcon sx={{ fontSize: 18 }} />}
                   </Avatar>
                   <Box>
-                    <Typography fontWeight={700} color="text.primary" sx={{ fontSize: "0.95rem", lineHeight: 1.2 }}>
+                    <Typography fontWeight={700} sx={{ color: "#FFFFFF", fontSize: "0.98rem", lineHeight: 1.2 }}>
                       {plan.name}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 500, fontSize: "0.68rem" }}>
+                    <Typography variant="caption" sx={{ color: "#EDD3FA", fontWeight: 500, fontSize: "0.68rem" }}>
                       {isAddOn ? "Add-on Plan" : `Plan #${index + 1}`}
                     </Typography>
                   </Box>
                 </Box>
-                <Chip label={plan.duration} size="small" sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), color: theme.palette.primary.main, fontWeight: 600, fontSize: "0.65rem", height: 22 }} />
+                <Chip
+                  label={plan.duration}
+                  size="small"
+                  sx={{
+                    bgcolor: "rgba(255, 255, 255, 0.12)",
+                    color: "#FFFFFF",
+                    fontWeight: 600,
+                    fontSize: "0.65rem",
+                    height: 22,
+                  }}
+                />
               </Box>
 
               <Box sx={{ mb: 1.5, position: "relative" }}>
@@ -1557,11 +1593,11 @@ const PaymentPlans = () => {
                       position: "absolute",
                       top: -22,
                       right: 0,
-                      bgcolor: alpha("#22c55e", 0.1),
-                      color: "#22c55e",
+                      bgcolor: alpha("#22c55e", 0.16),
+                      color: "#4ade80",
                       fontSize: "0.58rem",
                       height: 20,
-                      "& .MuiChip-deleteIcon": { color: "#22c55e", fontSize: 13 },
+                      "& .MuiChip-deleteIcon": { color: "#4ade80", fontSize: 13 },
                     }}
                   />
                 )}
@@ -1570,97 +1606,98 @@ const PaymentPlans = () => {
                   <Typography
                     fontWeight={800}
                     sx={{
-                      color: hasCouponApplied ? alpha(theme.palette.primary.main, 0.5) : "text.primary",
+                      color: hasCouponApplied ? "rgba(237, 211, 250, 0.55)" : "#CEA72C",
                       textDecoration: hasCouponApplied ? "line-through" : "none",
-                      fontSize: hasCouponApplied ? "1.2rem" : "1.75rem",
+                      fontSize: hasCouponApplied ? "1.2rem" : "1.85rem",
                       lineHeight: 1
                     }}
                   >
                     ₹{plan.price}
                   </Typography>
                   {hasCouponApplied && (
-                    <Typography fontWeight={800} sx={{ color: "#22c55e", fontSize: "1.75rem", lineHeight: 1 }}>
+                    <Typography fontWeight={800} sx={{ color: "#4ade80", fontSize: "1.85rem", lineHeight: 1 }}>
                       ₹{appliedCouponData.finalAmount}
                     </Typography>
                   )}
-                  <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ fontSize: "0.75rem" }}>
+                  <Typography variant="caption" fontWeight={500} sx={{ color: "#EDD3FA", fontSize: "0.75rem" }}>
                     / {plan.duration}
                   </Typography>
                 </Box>
               </Box>
 
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1.5, p: 1, bgcolor: "background.default", borderRadius: 1.5 }}>
-                <PeopleIcon sx={{ color: theme.palette.primary.main, fontSize: 16 }} />
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.75rem" }}>
-                  Up to <Box component="span" fontWeight={700} color="text.primary">{plan.maxUsers}</Box> users allowed
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1.5, p: 1, bgcolor: "rgba(255, 255, 255, 0.08)", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 1.5 }}>
+                <PeopleIcon sx={{ color: "#CEA72C", fontSize: 16 }} />
+                <Typography variant="caption" sx={{ color: "#EDD3FA", fontSize: "0.75rem" }}>
+                  Up to <Box component="span" fontWeight={700} color="#FFFFFF">{plan.maxUsers}</Box> users allowed
                 </Typography>
               </Box>
 
-              <Divider sx={{ mb: 1.5 }} />
+              <Divider sx={{ mb: 1.5, borderColor: "rgba(255, 255, 255, 0.14)" }} />
 
               <Box sx={{ flexGrow: 1 }}>
-                <Typography color="text.primary" fontWeight={700} sx={{ mb: 0.8, fontSize: "0.75rem" }}>
+                <Typography fontWeight={700} sx={{ color: "#FFFFFF", mb: 0.8, fontSize: "0.75rem" }}>
                   What's included:
                 </Typography>
-                {renderPlanDescription(plan.description)}
+                {renderPlanDescription(plan.description, true, plan.points)}
               </Box>
 
               {/* Active / Expired badge */}
               {isActivePlan && (
-                <Box sx={{ mt: 1.5, p: 0.75, bgcolor: alpha(theme.palette.success.main, 0.1), borderRadius: 1.2, textAlign: "center" }}>
-                  <Typography variant="caption" sx={{ color: theme.palette.success.main, fontWeight: 600, fontSize: "0.68rem" }}>
+                <Box sx={{ mt: 1.5, p: 0.75, bgcolor: "rgba(16, 185, 129, 0.16)", border: "1px solid rgba(16, 185, 129, 0.35)", borderRadius: 1.2, textAlign: "center" }}>
+                  <Typography variant="caption" sx={{ color: "#6ee7b7", fontWeight: 600, fontSize: "0.68rem" }}>
                     ✓ Active Subscription
                   </Typography>
                 </Box>
               )}
 
               {isCurrentPlan && isSubscriptionExpired && (
-                <Box sx={{ mt: 1.5, p: 0.75, bgcolor: alpha(theme.palette.warning.main, 0.1), borderRadius: 1.2, textAlign: "center" }}>
-                  <Typography variant="caption" sx={{ color: theme.palette.warning.main, fontWeight: 600, fontSize: "0.68rem" }}>
+                <Box sx={{ mt: 1.5, p: 0.75, bgcolor: "rgba(206, 167, 44, 0.16)", border: "1px solid rgba(206, 167, 44, 0.4)", borderRadius: 1.2, textAlign: "center" }}>
+                  <Typography variant="caption" sx={{ color: "#CEA72C", fontWeight: 600, fontSize: "0.68rem" }}>
                     ⚠ Subscription Expired — Please renew
                   </Typography>
                 </Box>
               )}
             </CardContent>
 
-            <CardActions sx={{ p: 2, pt: 0 }}>
+            <CardActions sx={{ p: 2.5, pt: 0 }}>
               {isActivePlan ? (
                 <Box sx={{ display: "flex", gap: 0.8, width: "100%" }}>
                   <Button
                     fullWidth
                     variant="contained"
-                    color="success"
                     disabled
                     startIcon={<CheckCircleIcon sx={{ fontSize: 14 }} />}
                     size="small"
                     sx={{
-                      py: 0.8,
-                      borderRadius: 1.5,
-                      bgcolor: theme.palette.success.main,
-                      color: "white",
+                      py: 0.85,
+                      borderRadius: "999px",
+                      bgcolor: "rgba(255, 255, 255, 0.16)",
+                      color: "#FFFFFF",
+                      fontWeight: 700,
                       fontSize: "0.72rem",
+                      "&.Mui-disabled": { bgcolor: "rgba(255, 255, 255, 0.16)", color: "#FFFFFF" },
                     }}
                   >
                     Active Plan
                   </Button>
                   <Button
                     variant="outlined"
-                    color="error"
                     size="small"
                     onClick={() => handleOpenCancelDialog(plan, plan.name)}
                     disabled={isCancelling}
                     startIcon={<CancelIcon sx={{ fontSize: 13 }} />}
                     sx={{
-                      py: 0.8,
-                      borderRadius: 1.5,
-                      borderColor: alpha(theme.palette.error.main, 0.5),
-                      color: theme.palette.error.main,
+                      py: 0.85,
+                      borderRadius: "999px",
+                      borderColor: "rgba(248, 113, 113, 0.65)",
+                      color: "#FCA5A5",
+                      fontWeight: 600,
                       fontSize: "0.68rem",
                       minWidth: "auto",
-                      px: 1.2,
+                      px: 1.5,
                       "&:hover": {
-                        borderColor: theme.palette.error.main,
-                        bgcolor: alpha(theme.palette.error.main, 0.05),
+                        borderColor: "#f87171",
+                        bgcolor: "rgba(239, 68, 68, 0.15)",
                       },
                     }}
                   >
@@ -1676,11 +1713,13 @@ const PaymentPlans = () => {
                   startIcon={processingPlanId === plan._id ? <CircularProgress size={13} color="inherit" /> : <CreditCardIcon sx={{ fontSize: 15 }} />}
                   size="small"
                   sx={{
-                    py: 0.8,
-                    borderRadius: 1.5,
-                    bgcolor: theme.palette.primary.main,
-                    fontSize: "0.72rem",
-                    "&:hover": { bgcolor: theme.palette.primary.dark },
+                    py: 0.9,
+                    borderRadius: "999px",
+                    bgcolor: "#CEA72C",
+                    color: "#1A161D",
+                    fontWeight: 700,
+                    fontSize: "0.74rem",
+                    "&:hover": { bgcolor: "#dfb93b" },
                   }}
                 >
                   Renew Plan
@@ -1694,12 +1733,14 @@ const PaymentPlans = () => {
                   startIcon={processingPlanId === plan._id ? <CircularProgress size={13} color="inherit" /> : <AddIcon sx={{ fontSize: 15 }} />}
                   size="small"
                   sx={{
-                    py: 0.8,
-                    borderRadius: 1.5,
-                    bgcolor: theme.palette.primary.main,
-                    fontSize: "0.72rem",
-                    "&:hover": { bgcolor: theme.palette.primary.dark },
-                    "&.Mui-disabled": { bgcolor: alpha(theme.palette.primary.main, 0.3) },
+                    py: 0.9,
+                    borderRadius: "999px",
+                    bgcolor: "#CEA72C",
+                    color: "#1A161D",
+                    fontWeight: 700,
+                    fontSize: "0.74rem",
+                    "&:hover": { bgcolor: "#dfb93b" },
+                    "&.Mui-disabled": { bgcolor: "rgba(206, 167, 44, 0.3)", color: "rgba(26, 22, 29, 0.5)" },
                   }}
                 >
                   {processingPlanId === plan._id ? "Processing..." : "Upgrade"}
@@ -1707,24 +1748,22 @@ const PaymentPlans = () => {
               ) : (
                 <Button
                   fullWidth
-                  variant={isRecommended ? "contained" : "outlined"}
+                  variant="contained"
                   onClick={() => handleOpenCouponModal(plan, false)}
                   disabled={isDisabled || processingPlanId === plan._id}
                   startIcon={processingPlanId === plan._id ? <CircularProgress size={13} color="inherit" /> : <CreditCardIcon sx={{ fontSize: 15 }} />}
                   size="small"
                   sx={{
-                    py: 0.8,
-                    borderRadius: 1.5,
-                    bgcolor: isRecommended ? theme.palette.primary.main : "transparent",
-                    color: isRecommended ? "white" : theme.palette.primary.main,
-                    borderColor: theme.palette.primary.main,
-                    fontSize: "0.72rem",
-                    "&:hover": {
-                      bgcolor: isRecommended ? theme.palette.primary.dark : alpha(theme.palette.primary.main, 0.05),
-                    },
+                    py: 0.9,
+                    borderRadius: "999px",
+                    bgcolor: "#CEA72C",
+                    color: "#1A161D",
+                    fontWeight: 700,
+                    fontSize: "0.74rem",
+                    "&:hover": { bgcolor: "#dfb93b" },
                     "&.Mui-disabled": {
-                      bgcolor: isRecommended ? alpha(theme.palette.primary.main, 0.3) : "transparent",
-                      borderColor: alpha(theme.palette.primary.main, 0.3),
+                      bgcolor: "rgba(206, 167, 44, 0.3)",
+                      color: "rgba(26, 22, 29, 0.5)",
                     },
                   }}
                 >
@@ -1933,10 +1972,11 @@ const PaymentPlans = () => {
                     <Card elevation={0} sx={{
                         position: "relative",
                         overflow: "hidden",
-                        borderRadius: 2.5,
-                        border: "2px solid",
-                        borderColor: isCustomPlanActive ? theme.palette.success.main : isCustomPlanPrevious ? alpha("#ef4444", 0.6) : "#9c27b0",
-                        boxShadow: "none", height: "100%", display: "flex", flexDirection: "column",
+                        borderRadius: 3,
+                        bgcolor: "#282628",
+                        border: "1px solid",
+                        borderColor: isCustomPlanActive ? "#10b981" : isCustomPlanPrevious ? alpha("#ef4444", 0.6) : "rgba(206, 167, 44, 0.45)",
+                        boxShadow: "0 14px 32px rgba(26, 22, 29, 0.16)", height: "100%", display: "flex", flexDirection: "column",
                       }}
                     >
                       <Box
@@ -1971,26 +2011,26 @@ const PaymentPlans = () => {
                         {isCustomPlanActive ? "ACTIVE" : isCustomPlanPrevious ? "PREVIOUS PLAN" : "YOUR PLAN"}
                       </Box>
 
-                      <CardContent sx={{ p: 2, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+                      <CardContent sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                            <Avatar sx={{ bgcolor: alpha("#9c27b0", 0.1), color: "#9c27b0", width: 34, height: 34 }}>
+                            <Avatar sx={{ bgcolor: "rgba(206, 167, 44, 0.16)", color: "#CEA72C", width: 34, height: 34 }}>
                               <BuildIcon sx={{ fontSize: 18 }} />
                             </Avatar>
                             <Box>
-                              <Typography fontWeight={700} color="text.primary" sx={{ fontSize: "0.95rem", lineHeight: 1.2 }}>
+                              <Typography fontWeight={700} sx={{ color: "#FFFFFF", fontSize: "0.98rem", lineHeight: 1.2 }}>
                                 {userCustomPlan.name}
                               </Typography>
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mt: 0.4 }}>
-                                <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 500, fontSize: "0.68rem" }}>
+                                <Typography variant="caption" sx={{ color: "#EDD3FA", fontWeight: 500, fontSize: "0.68rem" }}>
                                   Custom Plan
                                 </Typography>
                                 <Chip
                                   label={userCustomPlan.duration}
                                   size="small"
                                   sx={{
-                                    bgcolor: alpha("#9c27b0", 0.08),
-                                    color: "#9c27b0",
+                                    bgcolor: "rgba(255, 255, 255, 0.12)",
+                                    color: "#FFFFFF",
                                     fontWeight: 600,
                                     fontSize: "0.62rem",
                                     height: 18,
@@ -2003,47 +2043,38 @@ const PaymentPlans = () => {
 
                         <Box sx={{ mb: 1.5 }}>
                           <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.8 }}>
-                            <Typography fontWeight={800} sx={{ color: "text.primary", fontSize: "1.75rem", lineHeight: 1 }}>
+                            <Typography fontWeight={800} sx={{ color: "#CEA72C", fontSize: "1.85rem", lineHeight: 1 }}>
                               ₹{userCustomPlan.price}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary" fontWeight={500} sx={{ fontSize: "0.75rem" }}>
+                            <Typography variant="caption" fontWeight={500} sx={{ color: "#EDD3FA", fontSize: "0.75rem" }}>
                               / {userCustomPlan.duration}
                             </Typography>
                           </Box>
                         </Box>
 
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1.5, p: 1, bgcolor: "background.default", borderRadius: 1.5 }}>
-                          <PeopleIcon sx={{ color: "#9c27b0", fontSize: 16 }} />
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.75rem" }}>
-                            Custom tailored for <Box component="span" fontWeight={700} color="text.primary">{userCustomPlan.maxUsers}</Box> users
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1.5, p: 1, bgcolor: "rgba(255, 255, 255, 0.08)", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 1.5 }}>
+                          <PeopleIcon sx={{ color: "#CEA72C", fontSize: 16 }} />
+                          <Typography variant="caption" sx={{ color: "#EDD3FA", fontSize: "0.75rem" }}>
+                            Custom tailored for <Box component="span" fontWeight={700} color="#FFFFFF">{userCustomPlan.maxUsers}</Box> users
                           </Typography>
                         </Box>
 
-                        <Divider sx={{ mb: 1.5 }} />
+                        <Divider sx={{ mb: 1.5, borderColor: "rgba(255, 255, 255, 0.14)" }} />
 
                         <Box sx={{ flexGrow: 1 }}>
-                          <Typography color="text.primary" fontWeight={700} sx={{ mb: 0.8, fontSize: "0.75rem" }}>
+                          <Typography fontWeight={700} sx={{ color: "#FFFFFF", mb: 0.8, fontSize: "0.75rem" }}>
                             What's included:
                           </Typography>
-                          {renderPlanDescription(userCustomPlan.description)}
+                          {renderPlanDescription(userCustomPlan.description, true)}
                         </Box>
-
-                        {/* ✅ Active badge only when not expired */}
-                        {isCustomPlanActive && (
-                          <Box sx={{ mt: 1.5, p: 0.75, bgcolor: alpha(theme.palette.success.main, 0.1), borderRadius: 1.2, textAlign: "center" }}>
-                            <Typography variant="caption" sx={{ color: theme.palette.success.main, fontWeight: 600, fontSize: "0.68rem" }}>
-                              ✓ You have an active subscription for this plan
-                            </Typography>
-                          </Box>
-                        )}
 
                         {/* ✅ Expired badge */}
                         {isCustomPlanPrevious && (
                           <Box sx={{
                             mt: 1.5,
                             p: 0.9,
-                            bgcolor: alpha("#ef4444", 0.08),
-                            border: `1px solid ${alpha("#ef4444", 0.25)}`,
+                            bgcolor: alpha("#ef4444", 0.14),
+                            border: `1px solid ${alpha("#ef4444", 0.35)}`,
                             borderRadius: 1.5,
                             textAlign: "center",
                             display: "flex",
@@ -2051,29 +2082,28 @@ const PaymentPlans = () => {
                             justifyContent: "center",
                             gap: 0.8,
                           }}>
-                            <WarningIcon sx={{ color: "#ef4444", fontSize: 15 }} />
-                            <Typography variant="caption" sx={{ color: "#dc2626", fontWeight: 600, fontSize: "0.7rem", letterSpacing: "0.2px" }}>
+                            <WarningIcon sx={{ color: "#f87171", fontSize: 15 }} />
+                            <Typography variant="caption" sx={{ color: "#FCA5A5", fontWeight: 600, fontSize: "0.7rem", letterSpacing: "0.2px" }}>
                               Subscription Expired — Please renew
                             </Typography>
                           </Box>
                         )}
                       </CardContent>
 
-                      <CardActions sx={{ p: 2, pt: 0 }}>
+                      <CardActions sx={{ p: 2.5, pt: 0 }}>
                         {/* ✅ Active and NOT expired */}
                         {isCustomPlanActive ? (
                           <Box sx={{ display: "flex", gap: 0.8, width: "100%" }}>
-                            <Button fullWidth variant="contained" color="success" disabled startIcon={<CheckCircleIcon sx={{ fontSize: 14 }} />} size="small" sx={{ py: 0.8, borderRadius: 1.5, bgcolor: theme.palette.success.main, color: "white", fontSize: "0.72rem" }}>
+                            <Button fullWidth variant="contained" disabled startIcon={<CheckCircleIcon sx={{ fontSize: 14 }} />} size="small" sx={{ py: 0.85, borderRadius: "999px", bgcolor: "rgba(255, 255, 255, 0.16)", color: "#FFFFFF", fontWeight: 700, fontSize: "0.72rem", "&.Mui-disabled": { bgcolor: "rgba(255, 255, 255, 0.16)", color: "#FFFFFF" } }}>
                               Active Plan
                             </Button>
                             <Button
                               variant="outlined"
-                              color="error"
                               size="small"
                               onClick={() => handleOpenCancelDialog(userCustomPlan, userCustomPlan.name)}
                               disabled={isCancelling}
                               startIcon={<CancelIcon sx={{ fontSize: 13 }} />}
-                              sx={{ py: 0.8, borderRadius: 1.5, borderColor: alpha(theme.palette.error.main, 0.5), color: theme.palette.error.main, fontSize: "0.68rem", minWidth: "auto", px: 1.2, "&:hover": { borderColor: theme.palette.error.main, bgcolor: alpha(theme.palette.error.main, 0.05) } }}
+                              sx={{ py: 0.85, borderRadius: "999px", borderColor: "rgba(248, 113, 113, 0.65)", color: "#FCA5A5", fontWeight: 600, fontSize: "0.68rem", minWidth: "auto", px: 1.5, "&:hover": { borderColor: "#f87171", bgcolor: "rgba(239, 68, 68, 0.15)" } }}
                             >
                               Cancel
                             </Button>
@@ -2087,7 +2117,7 @@ const PaymentPlans = () => {
                               onClick={handleOpenEditCustomPlan}
                               startIcon={<EditIcon sx={{ fontSize: 15 }} />}
                               size="small"
-                              sx={{ py: 0.8, borderRadius: 1.5, borderColor: alpha("#9c27b0", 0.3), color: "#9c27b0", fontSize: "0.72rem", mr: 0.8, "&:hover": { borderColor: "#9c27b0", bgcolor: alpha("#9c27b0", 0.05) } }}
+                              sx={{ py: 0.85, borderRadius: "999px", borderColor: "rgba(255, 255, 255, 0.28)", color: "#FFFFFF", fontWeight: 600, fontSize: "0.72rem", mr: 0.8, "&:hover": { borderColor: "#CEA72C", color: "#CEA72C", bgcolor: "rgba(206, 167, 44, 0.08)" } }}
                             >
                               Edit Plan
                             </Button>
@@ -2097,7 +2127,7 @@ const PaymentPlans = () => {
                               onClick={handlePurchaseCustomPlan}
                               startIcon={<CreditCardIcon sx={{ fontSize: 15 }} />}
                               size="small"
-                              sx={{ py: 0.8, borderRadius: 1.5, bgcolor: "#9c27b0", fontSize: "0.72rem", "&:hover": { bgcolor: "#7b1fa2" } }}
+                              sx={{ py: 0.85, borderRadius: "999px", bgcolor: "#CEA72C", color: "#1A161D", fontWeight: 700, fontSize: "0.72rem", "&:hover": { bgcolor: "#dfb93b" } }}
                             >
                               Renew
                             </Button>
@@ -2111,7 +2141,7 @@ const PaymentPlans = () => {
                               onClick={handleOpenEditCustomPlan}
                               startIcon={<EditIcon sx={{ fontSize: 15 }} />}
                               size="small"
-                              sx={{ py: 0.8, borderRadius: 1.5, borderColor: alpha("#9c27b0", 0.3), color: "#9c27b0", fontSize: "0.72rem", mr: 0.8, "&:hover": { borderColor: "#9c27b0", bgcolor: alpha("#9c27b0", 0.05) } }}
+                              sx={{ py: 0.85, borderRadius: "999px", borderColor: "rgba(255, 255, 255, 0.28)", color: "#FFFFFF", fontWeight: 600, fontSize: "0.72rem", mr: 0.8, "&:hover": { borderColor: "#CEA72C", color: "#CEA72C", bgcolor: "rgba(206, 167, 44, 0.08)" } }}
                             >
                               Edit Plan
                             </Button>
@@ -2122,7 +2152,7 @@ const PaymentPlans = () => {
                               disabled={hasActiveSubscription}
                               startIcon={<CreditCardIcon sx={{ fontSize: 15 }} />}
                               size="small"
-                              sx={{ py: 0.8, borderRadius: 1.5, bgcolor: "#9c27b0", fontSize: "0.72rem", "&:hover": { bgcolor: "#7b1fa2" }, "&.Mui-disabled": { bgcolor: alpha("#9c27b0", 0.3) } }}
+                              sx={{ py: 0.85, borderRadius: "999px", bgcolor: "#CEA72C", color: "#1A161D", fontWeight: 700, fontSize: "0.72rem", "&:hover": { bgcolor: "#dfb93b" }, "&.Mui-disabled": { bgcolor: "rgba(206, 167, 44, 0.3)", color: "rgba(26, 22, 29, 0.5)" } }}
                             >
                               Subscribe
                             </Button>
@@ -2141,20 +2171,20 @@ const PaymentPlans = () => {
                       elevation={0}
                       sx={{
                         position: "relative",
-                        borderRadius: 2,
-                        border: "1.5px dashed",
-                        borderColor: "#9c27b0",
-                        bgcolor: alpha("#9c27b0", 0.02),
-                        boxShadow: "none",
+                        overflow: "hidden",
+                        borderRadius: 3,
+                        border: "1px solid",
+                        borderColor: "rgba(206, 167, 44, 0.45)",
+                        bgcolor: "#282628",
+                        boxShadow: "0 14px 32px rgba(26, 22, 29, 0.16)",
                         height: "100%",
                         display: "flex",
                         flexDirection: "column",
                         transition: "all 0.3s ease",
                         "&:hover": {
                           transform: "translateY(-4px)",
-                          boxShadow: `0 10px 24px -6px ${alpha("#9c27b0", 0.25)}`,
-                          borderColor: "#7b1fa2",
-                          bgcolor: alpha("#9c27b0", 0.04),
+                          boxShadow: "0 18px 36px -10px rgba(26, 22, 29, 0.45)",
+                          borderColor: "#CEA72C",
                         },
                       }}
                     >
@@ -2164,14 +2194,14 @@ const PaymentPlans = () => {
                           top: 14,
                           right: -30,
                           zIndex: 10,
-                          background: "#9c27b0",
-                          color: "white",
-                          fontWeight: 600,
+                          background: "#CEA72C",
+                          color: "#1A161D",
+                          fontWeight: 700,
                           fontSize: "0.58rem",
                           py: 0.3,
                           px: 2.2,
                           transform: "rotate(45deg)",
-                          boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                          boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
                           textTransform: "uppercase",
                           letterSpacing: "0.3px",
                           width: "105px",
@@ -2181,46 +2211,46 @@ const PaymentPlans = () => {
                         CUSTOM
                       </Box>
 
-                      <CardContent sx={{ p: 2, flexGrow: 1, display: "flex", flexDirection: "column" }}>
-                        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1.5 }}>
+                      <CardContent sx={{ p: 2.5, flexGrow: 1, display: "flex", flexDirection: "column" }}>
+                        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1.5, pr: 5 }}>
                           <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
-                            <Avatar sx={{ bgcolor: alpha("#9c27b0", 0.12), color: "#9c27b0", width: 32, height: 32 }}>
+                            <Avatar sx={{ bgcolor: "rgba(206, 167, 44, 0.16)", color: "#CEA72C", width: 32, height: 32 }}>
                               <BuildIcon sx={{ fontSize: 18 }} />
                             </Avatar>
                             <Box>
-                              <Typography fontWeight={700} color="text.primary" sx={{ fontSize: "0.95rem", lineHeight: 1.2 }}>
+                              <Typography fontWeight={700} sx={{ color: "#FFFFFF", fontSize: "0.98rem", lineHeight: 1.2 }}>
                                 Custom Plan
                               </Typography>
-                              <Typography variant="caption" sx={{ color: "text.secondary", fontWeight: 500, fontSize: "0.68rem" }}>
+                              <Typography variant="caption" sx={{ color: "#EDD3FA", fontWeight: 500, fontSize: "0.68rem" }}>
                                 Tailored to your needs
                               </Typography>
                             </Box>
                           </Box>
-                          <Chip label="Flexible" size="small" sx={{ bgcolor: alpha("#9c27b0", 0.12), color: "#9c27b0", fontWeight: 600, fontSize: "0.65rem", height: 22 }} />
+                          <Chip label="Flexible" size="small" sx={{ bgcolor: "rgba(255, 255, 255, 0.12)", color: "#FFFFFF", fontWeight: 600, fontSize: "0.65rem", height: 22 }} />
                         </Box>
 
                         <Box sx={{ mb: 1.5 }}>
                           <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.8 }}>
-                            <Typography fontWeight={800} sx={{ color: "#9c27b0", fontSize: "1.45rem", lineHeight: 1.1 }}>
+                            <Typography fontWeight={800} sx={{ color: "#CEA72C", fontSize: "1.6rem", lineHeight: 1.1 }}>
                               Pay as you go
                             </Typography>
                           </Box>
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.72rem", mt: 0.3, display: "block" }}>
+                          <Typography variant="caption" sx={{ color: "#EDD3FA", fontSize: "0.72rem", mt: 0.3, display: "block" }}>
                             Price calculated based on your team size
                           </Typography>
                         </Box>
 
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1.5, p: 1, bgcolor: "background.default", borderRadius: 1.5 }}>
-                          <PeopleIcon sx={{ color: "#9c27b0", fontSize: 16 }} />
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.75rem" }}>
-                            Choose <Box component="span" fontWeight={700} color="text.primary">exact user limit</Box> & duration
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1.5, p: 1, bgcolor: "rgba(255, 255, 255, 0.08)", border: "1px solid rgba(255, 255, 255, 0.1)", borderRadius: 1.5 }}>
+                          <PeopleIcon sx={{ color: "#CEA72C", fontSize: 16 }} />
+                          <Typography variant="caption" sx={{ color: "#EDD3FA", fontSize: "0.75rem" }}>
+                            Choose <Box component="span" fontWeight={700} color="#FFFFFF">exact user limit</Box> & duration
                           </Typography>
                         </Box>
 
-                        <Divider sx={{ mb: 1.5 }} />
+                        <Divider sx={{ mb: 1.5, borderColor: "rgba(255, 255, 255, 0.14)" }} />
 
                         <Box sx={{ flexGrow: 1 }}>
-                          <Typography color="text.primary" fontWeight={700} sx={{ mb: 0.8, fontSize: "0.75rem" }}>
+                          <Typography fontWeight={700} sx={{ color: "#FFFFFF", mb: 0.8, fontSize: "0.75rem" }}>
                             What's included:
                           </Typography>
                           <Box sx={{ mb: 1, textAlign: "left", width: "100%" }}>
@@ -2230,9 +2260,9 @@ const PaymentPlans = () => {
                               "Full employee route history & live tracking",
                               "Instant price calculation & transparent billing",
                             ].map((feature, idx) => (
-                              <Box key={idx} sx={{ display: "flex", alignItems: "flex-start", gap: 0.6, mb: 0.35 }}>
-                                <CheckIcon sx={{ color: "#9c27b0", fontSize: 13, mt: 0.2, flexShrink: 0 }} />
-                                <Typography variant="caption" color="text.secondary" sx={{ fontSize: "0.7rem", lineHeight: 1.3 }}>
+                              <Box key={idx} sx={{ display: "flex", alignItems: "flex-start", gap: 0.75, mb: 0.5 }}>
+                                <CheckIcon sx={{ color: "#CEA72C", fontSize: 14, mt: 0.2, flexShrink: 0 }} />
+                                <Typography variant="caption" sx={{ color: "rgba(255, 255, 255, 0.9)", fontSize: "0.74rem", lineHeight: 1.4 }}>
                                   {feature}
                                 </Typography>
                               </Box>
@@ -2241,7 +2271,7 @@ const PaymentPlans = () => {
                         </Box>
                       </CardContent>
 
-                      <CardActions sx={{ p: 2, pt: 0 }}>
+                      <CardActions sx={{ p: 2.5, pt: 0 }}>
                         <Button
                           fullWidth
                           variant="contained"
@@ -2249,12 +2279,13 @@ const PaymentPlans = () => {
                           startIcon={<BuildIcon sx={{ fontSize: 15 }} />}
                           size="small"
                           sx={{
-                            py: 0.8,
-                            borderRadius: 1.5,
-                            bgcolor: "#9c27b0",
-                            fontSize: "0.72rem",
-                            fontWeight: 600,
-                            "&:hover": { bgcolor: "#7b1fa2" },
+                            py: 0.9,
+                            borderRadius: "999px",
+                            bgcolor: "#CEA72C",
+                            color: "#1A161D",
+                            fontSize: "0.74rem",
+                            fontWeight: 700,
+                            "&:hover": { bgcolor: "#dfb93b" },
                           }}
                         >
                           Create Custom Plan

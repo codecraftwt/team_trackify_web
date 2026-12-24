@@ -42,19 +42,20 @@ import {
   getAllCoupons
 } from '../../../redux/slices/couponSlice';
 import { toast } from 'react-toastify';
+import { theme } from '../../../theme';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
-// Design tokens aligned with the application navy theme
+// Design tokens aligned with the global MUI theme
 const T = {
-  primary: '#102c4a',
-  primaryDark: '#0b2138',
-  primaryHover: '#1e4f7a',
-  primaryLight: '#3088c7',
-  primaryPale: '#eef4fa',
-  primaryAlpha: (o = 0.1) => `rgba(16, 44, 74, ${o})`,
+  primary: theme.palette.primary.main,
+  primaryDark: theme.palette.primary.dark,
+  primaryHover: theme.palette.primary.light,
+  primaryLight: theme.palette.primary.light,
+  primaryPale: alpha(theme.palette.primary.main, 0.08),
+  primaryAlpha: (o = 0.1) => alpha(theme.palette.primary.main, o),
 
   emerald: '#16a34a',
   emeraldDark: '#15803d',
@@ -74,9 +75,9 @@ const T = {
   surfaceAlt: '#f8fafc',
   border: '#e2e8f0',
   borderStrong: '#cbd5e1',
-  text: '#0f172a',
-  textSub: '#475569',
-  textMuted: '#64748b',
+  text: theme.palette.text.primary,
+  textSub: theme.palette.text.secondary,
+  textMuted: theme.palette.text.secondary,
 };
 
 // Safe Icon Component

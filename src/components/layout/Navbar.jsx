@@ -612,20 +612,19 @@ const Navbar = ({ sidebarCollapsed, onToggleSidebar, isMobile, mobileOpen }) => 
                   sx={{
                     width: { xs: 30, sm: 35, md: 40 },
                     height: { xs: 30, sm: 35, md: 40 },
-                    background: avatarUrl 
-                      ? 'transparent'
-                      : isSubAdmin
-                        ? `linear-gradient(135deg, ${theme.palette.secondary.main}, ${theme.palette.secondary.dark})`
-                        : `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
+                    bgcolor: isSubAdmin ? theme.palette.secondary.main : theme.palette.primary.main,
+                    background: isSubAdmin
+                      ? `linear-gradient(135deg, ${theme.palette.secondary.main}, ${theme.palette.secondary.dark})`
+                      : `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
                     color: '#fff',
                     fontSize: { xs: '0.7rem', sm: '0.8rem', md: '0.9rem' },
-                    fontWeight: 600,
-                    boxShadow: `0 4px 10px -2px ${alpha(isSubAdmin ? theme.palette.secondary.main : theme.palette.primary.main, 0.3)}`,
+                    fontWeight: 700,
+                    boxShadow: `0 4px 10px -2px ${alpha(isSubAdmin ? theme.palette.secondary.main : theme.palette.primary.main, 0.35)}`,
                     border: '2px solid',
                     borderColor: 'background.paper',
                   }}
                 >
-                  {!avatarUrl && userInitials}
+                  {userInitials}
                 </Avatar>
               </IconButton>
             </Tooltip>
@@ -686,7 +685,7 @@ const Navbar = ({ sidebarCollapsed, onToggleSidebar, isMobile, mobileOpen }) => 
                     sx={{
                       width: 48,
                       height: 48,
-                      bgcolor: avatarUrl ? 'transparent' : alpha('#ffffff', 0.2),
+                      bgcolor: alpha('#ffffff', 0.2),
                       color: '#ffffff',
                       fontSize: '1.2rem',
                       fontWeight: 600,
@@ -694,7 +693,7 @@ const Navbar = ({ sidebarCollapsed, onToggleSidebar, isMobile, mobileOpen }) => 
                       borderColor: alpha('#ffffff', 0.5),
                     }}
                   >
-                    {!avatarUrl && userInitials}
+                    {userInitials}
                   </Avatar>
                 </Badge>
                 <Box sx={{ flex: 1, overflow: 'hidden' }}>

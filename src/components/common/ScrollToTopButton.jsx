@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme, alpha } from '@mui/material';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 
 const ScrollToTopButton = () => {
-  const theme = useTheme();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -44,15 +42,15 @@ const ScrollToTopButton = () => {
                      focus:outline-none focus:ring-2 focus:ring-offset-2"
           style={{
             position: 'fixed',
-            bottom: '90px',    
-            right: '30px', 
-            background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.light})`,
+            bottom: '90px',
+            right: '30px',
+            backgroundColor: '#534360',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = `linear-gradient(135deg, ${theme.palette.primary.dark}, ${theme.palette.primary.main})`;
+            e.currentTarget.style.backgroundColor = '#453651';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.light})`;
+            e.currentTarget.style.backgroundColor = '#534360';
           }}
           aria-label="Scroll to top"
         >
