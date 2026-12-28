@@ -1,108 +1,55 @@
-name: Deploy Frontend
+name: Production Deploy
 
 on:
   push:
-    branches:
-      - main
-
-permissions:
-  contents: read
-
-env:
-  DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}/live
-  STAGING_PATH: ${{ secrets.DEPLOY_PATH }}/staging-${{ github.run_id }}-${{ github.run_attempt }}
+    branches: ["main"]
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      # 1. Checkout
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-
-      # 2. Setup Node
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-
-      # 3. Install dependencies
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
-
-      # 4. Create env file (Vite uses VITE_)
-      - name: Create .env.production
-        run: |
-          echo "VITE_API_URL=${{ secrets.VITE_API_URL }}" >> .env.production
-          echo "VITE_SITE_URL=${{ secrets.VITE_SITE_URL }}" >> .env.production
-          echo "VITE_CATCHPA_SITE_KEY=${{ secrets.VITE_CATCHPA_SITE_KEY }}" >> .env.production
-          echo "VITE_IDLE_LOGOUT_MINUTES=${{ secrets.VITE_IDLE_LOGOUT_MINUTES }}" >> .env.production
-
-      # 5. Build project
-      - name: Build project
-        run: npm run build
-
-      # 6. Ensure dist exists
-      - name: Verify build output
-        run: |
-          if [ ! -d "dist" ]; then
-            echo "Build failed: dist folder not found"
-            exit 1
-          fi
-
-      # 7. Create TAR
-      - name: Create archive
-        run: tar -czf build.tar.gz dist
-
-      # 8. Create staging dir
-      - name: Create staging directory
-        uses: appleboy/ssh-action@v1.0.0
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
+          username: deployer
           key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
           script: |
-            mkdir -p "${{ env.STAGING_PATH }}"
+            set -e
 
-      # 9. Upload archive
-      - name: Upload build archive
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          source: "build.tar.gz"
-          target: "${{ env.STAGING_PATH }}/"
+            echo "Starting TeamTrackify production deployment..."
 
-      # 10. Deploy
-      - name: Deploy to production
-        uses: appleboy/ssh-action@v1.0.0
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            set -eux
+            echo "Moving to deploy directory..."
+            cd /var/www/teamtrackify-api
 
-            cd "${{ env.STAGING_PATH }}"
+            echo "Loading Node.js 22..."
+            export NVM_DIR="$HOME/.nvm"
+            source "$NVM_DIR/nvm.sh"
+            nvm use 22
 
-            tar -xzf build.tar.gz
-            rm build.tar.gz
+            echo "Node version:"
+            node -v
 
-            test -s dist/index.html
+            echo "NPM version:"
+            npm -v
 
-            mkdir -p "${{ env.DEPLOY_PATH }}"
+            echo "Fetching latest code..."
+            git fetch origin main
+            git reset --hard origin/main
 
-            # Atomic replace
-            rm -rf "${{ env.DEPLOY_PATH }}"
-            mv dist "${{ env.DEPLOY_PATH }}"
+            echo "Installing production dependencies..."
+            npm ci --omit=dev
 
-            # Cleanup
-            cd "$(dirname "${{ env.DEPLOY_PATH }}")"
-            rm -rf staging-*
+            echo "Setting production environment..."
+            export NODE_ENV=production
 
-            # Reload nginx
-            sudo systemctl reload nginx
+            echo "Restarting TeamTrackify using root PM2..."
+            sudo -n /usr/bin/pm2 reload teamtrackify --update-env
+
+            echo "Checking TeamTrackify PM2 status..."
+            sudo -n /usr/bin/pm2 status teamtrackify
+
+            echo "Deployment completed successfully!"
