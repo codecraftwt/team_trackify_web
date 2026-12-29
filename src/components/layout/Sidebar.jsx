@@ -43,7 +43,8 @@ import {
 } from '@mui/icons-material';
 import { logout, logoutUser, stopImpersonation } from '../../redux/slices/authSlice';
 import LogoutModal from '../models/LogoutModal';
-import logo from '../../../src/assets/logo31.png';
+import logo from '../../assets/Logo.png';
+import textLogo from '../../assets/Text_Logo.png';
 
 // Impersonation Banner Component inside Sidebar
 const ImpersonationBanner = ({ onStopImpersonation, impersonatedUser, collapsed, isMobile }) => {
@@ -355,27 +356,18 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
 
           {(!collapsed || isMobile) && (
             <Box>
-              <Typography
-                variant="subtitle2"
-                fontWeight="bold"
-                noWrap
+              <Box
+                component="img"
+                src={textLogo}
+                alt="Team Trackify"
                 sx={{
-                  fontSize: isMobile ? '0.95rem' : '0.9rem',
-                  lineHeight: 1.2,
-                }}
-              >
-                Team Trackify
-              </Typography>
-              <Typography
-                variant="caption"
-                sx={{
-                  opacity: 0.7,
-                  fontSize: isMobile ? '0.6rem' : '0.65rem',
+                  height: isMobile ? 28 : 32,
+                  width: 'auto',
+                  maxWidth: 155,
+                  objectFit: 'contain',
                   display: 'block',
                 }}
-              >
-                {roleName}
-              </Typography>
+              />
             </Box>
           )}
         </Box>
@@ -393,7 +385,7 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
             alignItems: 'center',
             gap: 0,
             marginLeft: collapsed && !isMobile ? 0 : 3,
-            marginTop: 2,
+            marginTop: 2.5,
             justifyContent: collapsed && !isMobile ? 'center' : 'flex-start',
             width: collapsed && !isMobile ? '100%' : 'auto',
           }}
@@ -407,12 +399,14 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
               bgcolor: 'transparent',
               width: isMobile ? 30 : (collapsed ? 30 : 32),
               height: isMobile ? 30 : (collapsed ? 30 : 32),
-              borderRadius: '6px',
+              borderRadius: '10px',
               flexShrink: 0,
               boxShadow: 'none',
               border: 'none',
+              overflow: 'hidden',
               '& img': {
                 objectFit: 'contain',
+                borderRadius: '10px',
               },
             }}
           />
@@ -422,43 +416,32 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
               <Box
                 sx={{
                   width: '1px',
-                  height: isMobile ? 30 : 36,
+                  height: isMobile ? 30 : 34,
                   mx: isMobile ? 1 : 1.2,
                   bgcolor: 'rgba(255,255,255,0.28)',
                   flexShrink: 0,
                 }}
               />
 
-              <Box sx={{ ml: 0.5 }}>
-                <Typography
-                  variant="subtitle1"
-                  noWrap
+              <Box
+                sx={{
+                  ml: 0.5,
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <Box
+                  component="img"
+                  src={textLogo}
+                  alt="Team Trackify"
                   sx={{
-                    fontSize: isMobile ? '1.05rem' : '1.15rem',
-                    fontWeight: 800,
-                    letterSpacing: '0.5px',
-                    lineHeight: 1.2,
-                    color: '#FFFFFF',
-                    textShadow: '0 2px 4px rgba(0,0,0,0.2)',
-                  }}
-                >
-                  Team Trackify
-                </Typography>
-
-                <Typography
-                  variant="caption"
-                  sx={{
-                    mt: 0.2,
-                    fontSize: isMobile ? '0.65rem' : '0.7rem',
-                    fontWeight: 600,
-                    color: 'warning.light',
-                    textTransform: 'uppercase',
-                    letterSpacing: '1px',
+                    height: isMobile ? 26 : 30,
+                    width: 'auto',
+                    maxWidth: 155,
+                    objectFit: 'contain',
                     display: 'block',
                   }}
-                >
-                  {roleName}
-                </Typography>
+                />
               </Box>
             </>
           )}
@@ -470,8 +453,8 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
             width: '85%',
             height: '1px',
             mx: 'auto',
-            mt: 2.5,
-            mb: 1,
+            mt: 1.5,
+            mb: 0.5,
             background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 100%)',
           }}
         />
@@ -479,7 +462,7 @@ const Sidebar = ({ collapsed = false, mobileOpen = false, onClose, isMobile = fa
 
       {/* User Info - Hide during impersonation to save space */}
       {(!impersonating || !collapsed || isMobile) && (!collapsed || isMobile) && (
-        <Box sx={{ px: isMobile ? 1.5 : 2, py: isMobile ? 1 : 1.5 }}>
+        <Box sx={{ px: isMobile ? 1.5 : 2, pt: 0.5, pb: isMobile ? 1 : 1.5 }}>
           <Box
             sx={{
               display: 'flex',

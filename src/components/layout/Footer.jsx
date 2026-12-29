@@ -23,10 +23,9 @@ const Footer = () => {
 
           {/* Column 1: Brand Info */}
           <div className="flex flex-col items-start">
-            <Link to="/" className="flex items-center gap-3 decoration-transparent group mb-3 sm:mb-6">
-              <img src={logoImage} alt="Team Trackify Logo" className="h-9 w-auto rounded object-contain transition-transform group-hover:scale-105" />
-              <span className="text-2xl font-bold tracking-wide" style={{ color: '#FFFFFF' }}>Team Trackify</span>
-            </Link>
+            <div className="flex items-center mb-3 sm:mb-6 select-none">
+              <img src={logoImage} alt="Team Trackify Logo" className="h-11 sm:h-12 w-auto rounded object-contain" />
+            </div>
             <p className="mb-0 text-[13px] md:text-sm leading-relaxed" style={{ color: '#EDD3FA' }}>
               Deploying Team Trackify across your organization is completely hassle-free. Establish complete visibility over your field operations effortlessly.
             </p>

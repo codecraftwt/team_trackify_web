@@ -70,25 +70,16 @@ const Header = ({ onMenuClick }) => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.4 }}
           >
-            <Link to="/" className="flex items-center gap-2 md:gap-2.5">
+            <Link to="/" className="flex items-center">
               <motion.img
                 src={logoImage}
                 alt="Team Trackify Logo"
-                className="h-7 sm:h-8 md:h-9 w-auto max-w-[100px] md:max-w-[120px] object-contain"
+                className="h-8 sm:h-9 md:h-11 w-auto max-w-[130px] md:max-w-[160px] object-contain"
                 style={{ borderRadius: '4px' }}
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.3, delay: 0.1 }}
               />
-              <motion.span
-                className="text-sm sm:text-base md:text-lg font-bold whitespace-nowrap"
-                style={{ color: '#FFFFFF' }}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.2 }}
-              >
-                Team Trackify
-              </motion.span>
             </Link>
           </motion.div>
 
@@ -131,7 +122,7 @@ const Header = ({ onMenuClick }) => {
           </div>
 
           {/* Right Side - CTA & Mobile Toggle */}
-          <div className="flex-1 flex justify-end items-center gap-2 sm:gap-3 md:gap-6 lg:gap-8">
+          <div className="flex-1 flex justify-end items-center gap-x-2 sm:gap-x-3 md:gap-x-6 lg:gap-x-8">
             <button
               onClick={() => navigate('/login')}
               className="hidden md:block text-sm font-semibold transition-colors duration-200 cursor-pointer"
