@@ -48,6 +48,7 @@ const Header = ({ onMenuClick }) => {
   ];
 
   const isActive = (path) => location.pathname === path;
+  const isHome = location.pathname === '/';
 
   return (
     <header
@@ -55,7 +56,9 @@ const Header = ({ onMenuClick }) => {
       style={{
         backgroundColor: scrolled
           ? alpha('#544261', 0.95)
-          : '#544261',
+          : isHome
+            ? 'transparent'
+            : '#544261',
         backdropFilter: scrolled ? 'blur(8px)' : 'none',
         borderBottom: 'none',
         boxShadow: scrolled ? `0 4px 6px ${alpha(theme.palette.common.black, 0.15)}` : 'none',
