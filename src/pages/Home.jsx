@@ -30,7 +30,8 @@ import {
 } from 'react-icons/fa';
 import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import downapk from '../assets/downapk.png';
-import fieldOpsHero from '../assets/field-ops-hero.jpg';
+import FleetStopsCard from '../components/common/FleetStopsCard';
+import ButtonBuddy from '../components/common/ButtonBuddy';
 import ScrollToTopButton from '../components/common/ScrollToTopButton';
 import { useTheme, alpha, ThemeProvider, createTheme } from '@mui/material';
 
@@ -314,14 +315,15 @@ const Home = () => {
         .tf-blob { animation: tf-blob 10s ease-in-out infinite; }
       `}</style>
 
-        {/* Hero — animated gradient mesh, word-cascade headline, 3D-tilted device */}
+        {/* Hero — full-bleed live animated fleet map background */}
         <section
-          className="relative overflow-hidden sm:min-h-screen sm:flex sm:items-center pt-16 pb-6 sm:pt-24 sm:pb-16 lg:pt-28 lg:pb-16"
+          className="relative overflow-hidden sm:min-h-screen sm:flex sm:items-center pt-16 pb-10 sm:pt-24 sm:pb-16 lg:pt-28 lg:pb-16"
           style={{ backgroundColor: '#534360' }}
         >
-          <div className="container-custom relative z-10">
+          <FleetStopsCard />
+          <div className="container-custom relative z-10 pointer-events-none">
             <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-4 sm:gap-8 lg:gap-12 items-center">
-              <div className="text-left">
+              <div className="text-left pointer-events-auto">
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -356,25 +358,28 @@ const Home = () => {
                   ))}
                 </motion.h1>
 
-                <p className="text-sm sm:text-base mb-4 sm:mb-8 leading-relaxed max-w-lg" style={{ color: '#EDD3FA' }}>
+                <p className="text-sm sm:text-base mb-8 sm:mb-10 leading-relaxed max-w-lg" style={{ color: '#EDD3FA' }}>
                   Real-time workforce tracking, geo-verified photo visit proof, and complete operational control from one admin dashboard.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-4 justify-start items-stretch sm:items-center mb-0 sm:mb-8">
-                  <motion.button
-                    whileHover={{ scale: 1.03, y: -2 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => navigate('/contact')}
-                    className="w-full sm:w-auto justify-center font-semibold text-[13px] sm:text-base px-6 py-2.5 sm:px-7 sm:py-3 rounded-full transition-all duration-300 flex items-center gap-2 cursor-pointer"
-                    style={{
-                      backgroundColor: '#CEA72C',
-                      color: '#1A161D',
-                      boxShadow: '0 10px 25px -8px rgba(206, 167, 44, 0.45)',
-                    }}
-                  >
-                    <FaCalendarAlt size={14} />
-                    Book a Live Demo
-                  </motion.button>
+                  <div className="relative w-full sm:w-auto">
+                    <ButtonBuddy />
+                    <motion.button
+                      whileHover={{ scale: 1.03, y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => navigate('/contact')}
+                      className="w-full sm:w-auto justify-center font-semibold text-[13px] sm:text-base px-6 py-2.5 sm:px-7 sm:py-3 rounded-full transition-all duration-300 flex items-center gap-2 cursor-pointer"
+                      style={{
+                        backgroundColor: '#CEA72C',
+                        color: '#1A161D',
+                        boxShadow: '0 10px 25px -8px rgba(206, 167, 44, 0.45)',
+                      }}
+                    >
+                      <FaCalendarAlt size={14} />
+                      Book a Live Demo
+                    </motion.button>
+                  </div>
 
                   <motion.button
                     whileHover={{ scale: 1.03, y: -2 }}
@@ -411,101 +416,7 @@ const Home = () => {
 
               </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="w-full max-w-lg mx-auto bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-2xl"
-              >
-                {/* Card Header */}
-                <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className="hidden sm:flex w-9 h-9 rounded-full items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: '#EDE6EA', color: '#534360' }}
-                    >
-                      <FaBullseye size={15} />
-                    </div>
-                    <div className="text-left min-w-0">
-                      <div className="text-[13px] sm:text-base font-bold leading-tight whitespace-nowrap" style={{ color: '#1A161D' }}>
-                        Live Field Operations
-                      </div>
-                      <div className="text-[10px] sm:text-xs font-medium whitespace-nowrap" style={{ color: '#554E5A' }}>
-                        14 reps active • <span className="hidden sm:inline">Updated </span>12s ago
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold flex-shrink-0 whitespace-nowrap"
-                    style={{ backgroundColor: '#CEA72C', color: '#1A161D' }}
-                  >
-                    <FaCheckCircle size={10} />
-                    GPS Verified
-                  </span>
-                </div>
-
-                {/* Main Photo Container */}
-                <div className="relative rounded-xl sm:rounded-2xl overflow-hidden mb-0 sm:mb-3.5">
-                  <img
-                    src={fieldOpsHero}
-                    alt="Live Field Operations — Rohan Mehta"
-                    className="w-full h-44 sm:h-64 object-cover object-top block"
-                  />
-                  <div
-                    className="absolute inset-x-0 bottom-0 px-3 py-2.5 sm:px-4 sm:py-3 flex items-end justify-between gap-2"
-                    style={{ background: 'linear-gradient(180deg, rgba(26, 22, 29, 0) 0%, rgba(26, 22, 29, 0.88) 100%)' }}
-                  >
-                    <div className="text-left min-w-0">
-                      <div className="text-xs sm:text-sm font-bold text-white leading-snug whitespace-nowrap truncate">
-                        Rohan Mehta <span className="sm:hidden">• Apex Retail</span><span className="hidden sm:inline">— Apex Retail Hub</span>
-                      </div>
-                      <div className="text-[10px] sm:text-[11px] text-white/85 font-medium whitespace-nowrap">
-                        12.9716° N, 77.5946° E<span className="hidden sm:inline"> • 10:42 AM</span>
-                      </div>
-                    </div>
-                    <span
-                      className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold flex-shrink-0 whitespace-nowrap"
-                      style={{ backgroundColor: '#CEA72C', color: '#1A161D' }}
-                    >
-                      <span className="sm:hidden">10:42 AM</span>
-                      <span className="hidden sm:inline">Photo Logged</span>
-                    </span>
-                  </div>
-                </div>
-
-                {/* Bottom 2-Column Activity Row */}
-                <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div
-                    className="rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2"
-                    style={{ backgroundColor: '#FAF7F9' }}
-                  >
-                    <div className="text-left">
-                      <div className="text-xs font-bold leading-snug" style={{ color: '#1A161D' }}>
-                        Metro Electricals
-                      </div>
-                      <div className="text-[11px]" style={{ color: '#554E5A' }}>
-                        Ananya S. • 10:18 AM
-                      </div>
-                    </div>
-                    <FaShieldAlt size={14} className="flex-shrink-0" style={{ color: '#534360' }} />
-                  </div>
-
-                  <div
-                    className="rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2"
-                    style={{ backgroundColor: '#FAF7F9' }}
-                  >
-                    <div className="text-left">
-                      <div className="text-xs font-bold leading-snug" style={{ color: '#1A161D' }}>
-                        Kiran Logistics Park
-                      </div>
-                      <div className="text-[11px]" style={{ color: '#554E5A' }}>
-                        Vikram P. • 09:54 AM
-                      </div>
-                    </div>
-                    <FaShieldAlt size={14} className="flex-shrink-0" style={{ color: '#534360' }} />
-                  </div>
-                </div>
-              </motion.div>
+              <div className="hidden lg:block" />
             </div>
           </div>
         </section>
@@ -891,23 +802,12 @@ const Home = () => {
                 <p className="hidden sm:block text-sm md:text-base mb-7 leading-relaxed max-w-lg" style={{ color: '#EDD3FA' }}>
                   Equip your field team with instant check-ins on iOS and Android, or book a guided walkthrough with our onboarding specialists.
                 </p>
-                <div className="grid grid-cols-2 sm:flex sm:flex-nowrap items-center gap-2.5">
-                  <motion.button
-                    whileHover={{ scale: 1.03, y: -1 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => navigate('/contact')}
-                    className="col-span-2 sm:col-span-1 w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer"
-                    style={{ backgroundColor: '#CEA72C', color: '#1A161D' }}
-                  >
-                    <FaCalendarAlt size={13} className="hidden sm:inline" />
-                    <span>Book a Live Demo</span>
-                  </motion.button>
-
+                <div className="grid grid-cols-2 gap-3 w-full">
                   <motion.button
                     whileHover={{ scale: 1.03, y: -1 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={handleAppStoreClick}
-                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer"
+                    className="w-full justify-center inline-flex items-center gap-2 px-4 py-3 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
                     style={{
                       backgroundColor: 'rgba(255, 255, 255, 0.08)',
                       color: '#FFFFFF',
@@ -922,7 +822,7 @@ const Home = () => {
                     whileHover={{ scale: 1.03, y: -1 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={handlePlayStoreClick}
-                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer"
+                    className="w-full justify-center inline-flex items-center gap-2 px-4 py-3 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer"
                     style={{
                       backgroundColor: 'rgba(255, 255, 255, 0.08)',
                       color: '#FFFFFF',

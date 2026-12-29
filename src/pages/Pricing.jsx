@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import ScrollToTopButton from '../components/common/ScrollToTopButton';
 import {
   Card,
@@ -65,15 +65,15 @@ const Kicker = ({ children, color, center, className = "mb-3" }) => (
   </div>
 );
 
-const PlanCardSkeleton = ({ isCustom = false }) => (
-  <div className={`w-full sm:w-[48%] lg:w-[23.5%] ${isCustom ? 'lg:w-[32%] max-w-md' : 'max-w-sm'} flex`}>
-    <div
-      className="w-full rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-sm"
-      style={{
-        backgroundColor: isCustom ? '#282628' : '#534360',
-        border: isCustom ? '1px solid rgba(255, 255, 255, 0.1)' : '1.5px solid #CEA72C',
-      }}
-    >
+const PlanCardSkeleton = ({ isCustom = false, index = 0 }) => (
+  <div
+    className="w-full rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-xl tf-skeleton-card"
+    style={{
+      backgroundColor: isCustom ? '#1A161D' : '#534360',
+      border: '1.5px solid #CEA72C',
+      animationDelay: `${index * 0.18}s`,
+    }}
+  >
       <div>
         {/* Mobile Skeleton Header */}
         <div className="flex sm:hidden items-center justify-between gap-2 mb-3">
@@ -101,7 +101,6 @@ const PlanCardSkeleton = ({ isCustom = false }) => (
 
       {/* Button Skeleton */}
       <Skeleton variant="rounded" width="100%" height={38} sx={{ borderRadius: '9999px', bgcolor: 'rgba(206, 167, 44, 0.35)' }} />
-    </div>
   </div>
 );
 
@@ -455,10 +454,47 @@ const CouponSection = () => {
     </section>
   );
 };
+const StackedPlanCard = ({ index, totalPlans, isDesktop, scrollY, children }) => {
+  const row = Math.floor(index / 4);
+  const rowCount = Math.min(4, Math.max(1, totalPlans - row * 4));
+  const col = index % 4;
+  const mid = (rowCount - 1) / 2;
+  const canStack = isDesktop && totalPlans > 1;
+  const isExtra = canStack && index >= 4;
+
+  const targetX = canStack ? (mid - col) * 295 : 0;
+  const targetY = canStack ? -row * 340 + (isExtra ? 0 : Math.abs(col - mid) * 3) : 0;
+  const targetRot = canStack ? (isExtra ? 0 : (col - mid) * 3.5) : 0;
+
+  const x = useTransform(scrollY, [0, 260], [targetX, 0]);
+  const y = useTransform(scrollY, [0, 260], [targetY, 0]);
+  const rotate = useTransform(scrollY, [0, 260], [targetRot, 0]);
+  const scale = useTransform(scrollY, [0, 260], [canStack ? (isExtra ? 0.88 : 0.94) : 1, 1]);
+  const opacity = useTransform(scrollY, [0, 140], [isExtra ? 0 : 1, 1]);
+
+  return (
+    <motion.div
+      style={{
+        x,
+        y,
+        rotate,
+        scale,
+        opacity,
+        zIndex: canStack ? (isExtra ? 0 : 10 - Math.round(Math.abs(col - mid))) : 1,
+      }}
+      className="w-full sm:w-[48%] lg:w-[23.5%] max-w-sm flex"
+    >
+      {children}
+    </motion.div>
+  );
+};
+
 const Pricing = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const baseTheme = useTheme();
+  const isDesktop = useMediaQuery('(min-width:1024px)');
+  const { scrollY } = useScroll();
   const theme = useMemo(
     () =>
       createTheme(baseTheme, {
@@ -735,14 +771,12 @@ const Pricing = () => {
     });
   };
 
-  const renderPlanCard = (plan, index) => {
+  const renderPlanCard = (plan, index, totalPlans = 4) => {
     const isRecommended = Boolean(plan.isRecommended);
     const isPopular = Boolean(plan.popular || plan.name?.toLowerCase().includes('standard'));
     const isCustom = plan.isCustom;
-    const cardBg = isCustom ? '#282628' : '#534360';
-    const cardBorder = isCustom
-      ? '1px solid rgba(255, 255, 255, 0.1)'
-      : '1.5px solid #CEA72C';
+    const cardBg = isCustom ? '#1A161D' : '#534360';
+    const cardBorder = '1.5px solid #CEA72C';
     const titleColor = '#FFFFFF';
     const priceColor = '#CEA72C';
     const subColor = '#EDD3FA';
@@ -752,17 +786,14 @@ const Pricing = () => {
     const btnText = '#1A161D';
 
     return (
-      <div
+      <StackedPlanCard
         key={plan.id || index}
-        className={`w-full sm:w-[48%] lg:w-[23.5%] ${isCustom ? 'lg:w-[32%] max-w-md' : 'max-w-sm'} flex`}
+        index={index}
+        totalPlans={totalPlans}
+        isDesktop={isDesktop}
+        scrollY={scrollY}
       >
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.45, delay: index * 0.08 }}
-          className="w-full flex"
-        >
+        <div className="w-full flex">
           <div
             className={`relative overflow-hidden w-full rounded-2xl p-4 sm:p-6 flex flex-col justify-between transition-all duration-300 ${isPopular || isRecommended ? 'shadow-xl' : 'shadow-sm hover:shadow-md'}`}
             style={{
@@ -772,26 +803,26 @@ const Pricing = () => {
           >
             {isRecommended && (
               <div
-                style={{
-                  position: 'absolute',
-                  top: 20,
-                  right: -36,
-                  zIndex: 10,
-                  background: 'linear-gradient(135deg, #CEA72C 0%, #a88416 100%)',
-                  color: '#1A161D',
-                  fontWeight: 800,
-                  fontSize: '0.52rem',
-                  padding: '4px 8px',
-                  transform: 'rotate(45deg)',
-                  boxShadow: '0 2px 8px rgba(206, 167, 44, 0.45)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.6px',
-                  width: '140px',
-                  textAlign: 'center',
-                  pointerEvents: 'none',
-                }}
+                className="pointer-events-none absolute top-2.5 right-4 z-10 flex flex-col items-center"
+                aria-hidden="true"
               >
-                RECOMMENDED
+                {/* Anchor pin/eyelet */}
+                <span className="w-2 h-2 rounded-full bg-[#CEA72C] border border-[#1A161D] shadow-sm" />
+                {/* Swaying string + hanging tag */}
+                <div className="tf-hanging-tag flex flex-col items-center">
+                  <span className="w-[1.5px] h-3.5 bg-[#EDE0FF]/80" />
+                  <div
+                    className="relative px-2.5 py-1 rounded-md shadow-md border border-[#1A161D]/20 text-[9px] font-extrabold uppercase tracking-wider whitespace-nowrap"
+                    style={{
+                      background: 'linear-gradient(135deg, #F0C94B 0%, #CEA72C 65%, #b58d16 100%)',
+                      color: '#1A161D',
+                    }}
+                  >
+                    {/* Tiny punched hole */}
+                    <span className="block mx-auto mb-0.5 w-1.5 h-1.5 rounded-full bg-[#534360] border border-[#1A161D]/30" />
+                    RECOMMENDED
+                  </div>
+                </div>
               </div>
             )}
             <div>
@@ -896,8 +927,8 @@ const Pricing = () => {
               Get Started
             </motion.button>
           </div>
-        </motion.div>
-      </div>
+        </div>
+      </StackedPlanCard>
     );
   };
 
@@ -913,6 +944,30 @@ const Pricing = () => {
     <ThemeProvider theme={theme}>
       <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ backgroundColor: '#FAF6F8' }}>
         <style>{`
+          @keyframes tf-skeleton-breathe {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.015); }
+          }
+          @media (prefers-reduced-motion: no-preference) {
+            .tf-skeleton-card {
+              animation: tf-skeleton-breathe 1.8s ease-in-out infinite;
+            }
+          }
+          @keyframes tf-tag-sway {
+            0% { transform: rotate(-6deg); }
+            30% { transform: rotate(7deg); }
+            55% { transform: rotate(-4deg); }
+            80% { transform: rotate(5deg); }
+            100% { transform: rotate(-6deg); }
+          }
+          .tf-hanging-tag {
+            transform-origin: top center;
+          }
+          @media (prefers-reduced-motion: no-preference) {
+            .tf-hanging-tag {
+              animation: tf-tag-sway 4.2s ease-in-out infinite;
+            }
+          }
           .tf-plan-scroll::-webkit-scrollbar,
           .tf-plan-scroll-dark::-webkit-scrollbar { width: 4px; }
           .tf-plan-scroll::-webkit-scrollbar-button,
@@ -1012,15 +1067,27 @@ const Pricing = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap justify-center items-stretch gap-4 sm:gap-5">
               {loading ? (
-                <>
-                  <PlanCardSkeleton />
-                  <PlanCardSkeleton />
-                  <PlanCardSkeleton />
-                  <PlanCardSkeleton />
-                  <PlanCardSkeleton isCustom />
-                </>
+                [0, 1, 2, 3].map((idx) => (
+                  <StackedPlanCard
+                    key={`skeleton-${idx}`}
+                    index={idx}
+                    totalPlans={4}
+                    isDesktop={isDesktop}
+                    scrollY={scrollY}
+                  >
+                    <PlanCardSkeleton index={idx} isCustom={idx === 3} />
+                  </StackedPlanCard>
+                ))
               ) : subscriptionPlans.length > 0 ? (
-                subscriptionPlans.map((plan, index) => renderPlanCard(plan, index))
+                (() => {
+                  const orderedPlans = [
+                    ...subscriptionPlans.filter((p) => !p.isCustom),
+                    ...subscriptionPlans.filter((p) => p.isCustom),
+                  ];
+                  return orderedPlans.map((plan, index) =>
+                    renderPlanCard(plan, index, orderedPlans.length)
+                  );
+                })()
               ) : (
                 <Paper sx={{ p: 3, textAlign: 'center', borderRadius: 2, border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`, width: '100%' }}>
                   <CreditCardIcon sx={{ fontSize: 32, color: alpha(theme.palette.primary.main, 0.3), mb: 1 }} />
