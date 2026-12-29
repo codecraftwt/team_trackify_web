@@ -1970,7 +1970,7 @@ const AddUser = ({ open, onClose, editingUser = null }) => {
               <Box
                 sx={{
                   background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-                  py: { xs: 1.5, sm: 1.75, md: 2 },
+                  py: { xs: 1, sm: 1.25, md: 1.35 },
                   px: { xs: 1.5, sm: 2, md: 2.5 },
                   display: "flex",
                   alignItems: "center",
@@ -2030,7 +2030,9 @@ const AddUser = ({ open, onClose, editingUser = null }) => {
               <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", flex: 1, overflow: "hidden" }}>
                 <DialogContent
                   sx={{
-                    p: { xs: isLandscape ? 1.5 : 1.5, sm: 2, md: 2.5 },
+                    px: { xs: isLandscape ? 2 : 2, sm: 2.5, md: 3 },
+                    pt: { xs: 2.5, sm: 3, md: 3.5 },
+                    pb: { xs: 1.5, sm: 1.5, md: 2 },
                     flex: 1,
                     overflowY: "auto",
                     "&::-webkit-scrollbar": { width: "6px" },
@@ -2225,41 +2227,61 @@ const AddUser = ({ open, onClose, editingUser = null }) => {
                         <Box
                           sx={{
                             height: "100%",
-                            bgcolor: alpha(theme.palette.primary.main, 0.02),
-                            p: 1.5,
-                            borderRadius: 2,
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between",
+                            bgcolor: alpha(theme.palette.primary.main, 0.03),
+                            p: 1.75,
+                            borderRadius: 2.5,
                             border: "1px solid",
-                            borderColor: alpha(theme.palette.primary.main, 0.05),
+                            borderColor: alpha(theme.palette.primary.main, 0.1),
+                            transition: "border-color 0.2s ease",
+                            "&:hover": {
+                              borderColor: alpha(theme.palette.primary.main, 0.25),
+                            },
                           }}
                         >
-                          <FormControl component="fieldset" fullWidth>
-                            <FormLabel
-                              component="legend"
-                              sx={{ color: "text.primary", fontWeight: 500, mb: 0.5, fontSize: { xs: "0.70rem", sm: "0.75rem" } }}
-                            >
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1 }}>
+                            <PersonIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
+                            <Typography variant="subtitle2" sx={{ fontWeight: 600, color: "text.primary", fontSize: { xs: "0.75rem", sm: "0.8rem" } }}>
                               Account Status
-                            </FormLabel>
-                            <RadioGroup row name="status" value={formData.status} onChange={handleChange} sx={{ flexWrap: "wrap", gap: { xs: 0.5, sm: 1 } }}>
+                            </Typography>
+                          </Box>
+                          <FormControl component="fieldset" fullWidth>
+                            <RadioGroup
+                              row
+                              name="status"
+                              value={formData.status}
+                              onChange={handleChange}
+                              sx={{
+                                flexWrap: "wrap",
+                                gap: { xs: 0.75, sm: 1.25 },
+                                minHeight: 38,
+                                alignItems: "center",
+                              }}
+                            >
                               <FormControlLabel
                                 value="active"
-                                control={<Radio size="small" sx={{ color: theme.palette.primary.main }} disabled={isLoading} />}
+                                sx={{ m: 0 }}
+                                control={<Radio size="small" sx={{ color: theme.palette.primary.main, p: 0.5, mr: 0.5 }} disabled={isLoading} />}
                                 label={
                                   <Chip
                                     label="Active"
                                     size="small"
                                     sx={{
-                                      bgcolor: alpha("#22c55e", 0.1),
-                                      color: "#22c55e",
+                                      bgcolor: alpha("#22c55e", 0.12),
+                                      color: "#16a34a",
                                       fontWeight: 600,
-                                      fontSize: { xs: "0.55rem", sm: "0.6rem" },
-                                      height: 20,
+                                      fontSize: { xs: "0.62rem", sm: "0.68rem" },
+                                      height: 22,
                                     }}
                                   />
                                 }
                               />
                               <FormControlLabel
                                 value="inactive"
-                                control={<Radio size="small" sx={{ color: theme.palette.primary.main }} disabled={isLoading} />}
+                                sx={{ m: 0 }}
+                                control={<Radio size="small" sx={{ color: theme.palette.primary.main, p: 0.5, mr: 0.5 }} disabled={isLoading} />}
                                 label={
                                   <Chip
                                     label="Inactive"
@@ -2268,8 +2290,8 @@ const AddUser = ({ open, onClose, editingUser = null }) => {
                                       bgcolor: alpha(theme.palette.text.secondary, 0.1),
                                       color: theme.palette.text.secondary,
                                       fontWeight: 600,
-                                      fontSize: { xs: "0.55rem", sm: "0.6rem" },
-                                      height: 20,
+                                      fontSize: { xs: "0.62rem", sm: "0.68rem" },
+                                      height: 22,
                                     }}
                                   />
                                 }
@@ -2286,14 +2308,21 @@ const AddUser = ({ open, onClose, editingUser = null }) => {
                         <Box
                           sx={{
                             height: "100%",
-                            bgcolor: alpha(theme.palette.primary.main, 0.02),
-                            p: 1.5,
-                            borderRadius: 2,
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between",
+                            bgcolor: alpha(theme.palette.primary.main, 0.03),
+                            p: 1.75,
+                            borderRadius: 2.5,
                             border: "1px solid",
-                            borderColor: alpha(theme.palette.primary.main, 0.05),
+                            borderColor: alpha(theme.palette.primary.main, 0.1),
+                            transition: "border-color 0.2s ease",
+                            "&:hover": {
+                              borderColor: alpha(theme.palette.primary.main, 0.25),
+                            },
                           }}
                         >
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1 }}>
                             <AccessTimeIcon sx={{ color: theme.palette.primary.main, fontSize: 18 }} />
                             <Typography variant="subtitle2" sx={{ fontWeight: 600, color: "text.primary", fontSize: { xs: "0.75rem", sm: "0.8rem" } }}>
                               Shift Time *
@@ -2310,10 +2339,11 @@ const AddUser = ({ open, onClose, editingUser = null }) => {
                             sx={{
                               bgcolor: "background.paper",
                               borderRadius: 1.5,
+                              minHeight: 38,
                               "& .MuiSelect-select": {
                                 fontSize: "0.8rem",
-                                py: 1,
-                              }
+                                py: 0.9,
+                              },
                             }}
                           >
                             <MenuItem value="null">
@@ -2325,9 +2355,6 @@ const AddUser = ({ open, onClose, editingUser = null }) => {
                               </MenuItem>
                             ))}
                           </Select>
-                          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5, ml: 0.5, fontSize: "0.65rem" }}>
-                            Select and assign a shift time to the user.
-                          </Typography>
                         </Box>
                       </Grid>
                     )}
@@ -2458,8 +2485,8 @@ const AddUser = ({ open, onClose, editingUser = null }) => {
                 {/* Dialog Actions */}
                 <DialogActions
                   sx={{
-                    p: { xs: 1.5, sm: 2, md: 2.5 },
-                    pt: { xs: 1, sm: 1.5 },
+                    px: { xs: 1.5, sm: 2, md: 2.5 },
+                    py: { xs: 1, sm: 1.25, md: 1.5 },
                     borderTop: "1px solid",
                     borderColor: alpha(theme.palette.primary.main, 0.1),
                     flexShrink: 0,
