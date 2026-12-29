@@ -190,7 +190,7 @@ const PrivacyPolicy = () => {
           </ul>
           <p className="mt-3">
             To exercise these rights, please contact us at{" "}
-            <a href="mailto:walstarappdev@gmail.com" className="text-primary font-semibold" style={{ color: '#2f6eaa', textDecoration: 'none' }}>
+            <a href="mailto:walstarappdev@gmail.com" className="font-semibold" style={{ color: '#544161', textDecoration: 'none' }}>
               walstarappdev@gmail.com
             </a>
             . We will respond within 30 days.
@@ -274,10 +274,10 @@ const PrivacyPolicy = () => {
             If you have any questions, concerns, or requests regarding this
             Privacy Policy or our data practices, please contact us:
           </p>
-          <div className="mt-3 bg-light p-3 rounded-3 border-start border-4" style={{ borderColor: '#2f6eaa' }}>
+          <div className="mt-3 p-3 rounded-3 border-start border-4" style={{ backgroundColor: '#FAF6F8', borderColor: '#544161' }}>
             <p className="mb-2">
               <strong>Email:</strong>{" "}
-              <a href="mailto:walstarappdev@gmail.com" className="text-primary font-semibold" style={{ color: '#2f6eaa', textDecoration: 'none' }}>
+              <a href="mailto:walstarappdev@gmail.com" className="font-semibold" style={{ color: '#544161', textDecoration: 'none' }}>
                 walstarappdev@gmail.com
               </a>
             </p>
@@ -287,7 +287,7 @@ const PrivacyPolicy = () => {
             </p>
             <p className="mb-0">
               <strong>Phone:</strong>{" "}
-              <a href="tel:+918530111646" className="text-primary font-semibold" style={{ color: '#2f6eaa', textDecoration: 'none' }}>
+              <a href="tel:+918530111646" className="font-semibold" style={{ color: '#544161', textDecoration: 'none' }}>
                 +91 8530111646
               </a>
             </p>
@@ -336,7 +336,7 @@ const PrivacyPolicy = () => {
   }, []);
 
   return (
-    <div className="min-vh-100 bg-light flex flex-column">
+    <div className="min-vh-100 flex flex-column" style={{ backgroundColor: '#FAF6F8' }}>
       <style>{`
         .sticky-sidebar {
           position: sticky;
@@ -357,25 +357,25 @@ const PrivacyPolicy = () => {
           border-radius: 0 8px 8px 0;
         }
         .sidebar-link:hover {
-          color: #2f6eaa !important;
-          background: rgba(47, 110, 170, 0.05);
-          border-left-color: rgba(47, 110, 170, 0.4);
+          color: #544161 !important;
+          background: rgba(84, 65, 97, 0.06);
+          border-left-color: rgba(84, 65, 97, 0.45);
         }
         .sidebar-link.active {
-          color: #2f6eaa !important;
+          color: #544161 !important;
           font-weight: 600;
-          background: rgba(47, 110, 170, 0.08);
-          border-left-color: #2f6eaa;
+          background: rgba(84, 65, 97, 0.1);
+          border-left-color: #CEA72C;
         }
         .policy-card {
           border: none;
-          box-shadow: 0 4px 25px rgba(0, 0, 0, 0.04);
+          box-shadow: 0 4px 25px rgba(84, 65, 97, 0.06);
           border-radius: 16px;
         }
         .icon-wrapper {
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          background: rgba(47, 110, 170, 0.08);
-          color: #2f6eaa;
+          background: rgba(84, 65, 97, 0.08);
+          color: #544161;
           width: 46px;
           height: 46px;
           display: flex;
@@ -386,7 +386,7 @@ const PrivacyPolicy = () => {
         .policy-section {
           padding-bottom: 2rem;
           margin-bottom: 2rem;
-          border-bottom: 1px solid #f1f5f9;
+          border-bottom: 1px solid #f1ecf2;
         }
         .policy-section:last-child {
           border-bottom: none;
@@ -394,13 +394,13 @@ const PrivacyPolicy = () => {
           padding-bottom: 0;
         }
         .policy-section:hover .icon-wrapper {
-          background: #2f6eaa;
-          color: white !important;
+          background: #544161;
+          color: #CEA72C !important;
           transform: scale(1.08) rotate(5deg);
-          box-shadow: 0 4px 12px rgba(47, 110, 170, 0.25);
+          box-shadow: 0 4px 12px rgba(84, 65, 97, 0.25);
         }
         .bg-gradient-banner {
-          background: linear-gradient(135deg, #1e4f7a 0%, #2f6eaa 100%);
+          background: linear-gradient(135deg, #3B2D46 0%, #544161 55%, #6D5A79 100%);
           position: relative;
           overflow: hidden;
         }
@@ -408,7 +408,7 @@ const PrivacyPolicy = () => {
           content: '';
           position: absolute;
           top: 0; left: 0; right: 0; bottom: 0;
-          background: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.15) 0%, transparent 60%);
+          background: radial-gradient(circle at 85% 15%, rgba(206, 167, 44, 0.16) 0%, transparent 60%);
           pointer-events: none;
         }
         .policy-section h4 {
@@ -442,7 +442,7 @@ const PrivacyPolicy = () => {
               We value your trust. Read about how we collect, use, protect, and manage your data.
             </p>
             <div className="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1.5 rounded-full mt-4 backdrop-blur-sm border border-white border-opacity-10">
-              <FiClock size={15} />
+              <FiClock size={15} style={{ color: '#CEA72C' }} />
               <span className="small">
                 Last updated:{" "}
                 {new Date().toLocaleDateString("en-US", {
@@ -506,7 +506,7 @@ const PrivacyPolicy = () => {
                       <div className="ps-md-4">
                         {section.subsections.map((subsection, subIndex) => (
                           <div key={subIndex} className="mb-4">
-                            <h4 className="fw-bold mb-2 h6" style={{ color: '#2f6eaa' }}>
+                            <h4 className="fw-bold mb-2 h6" style={{ color: '#544161' }}>
                               {subsection.title}
                             </h4>
                             <div>
