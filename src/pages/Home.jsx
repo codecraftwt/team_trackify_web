@@ -1,8 +1,6 @@
 import { useRef, useState, useEffect, useMemo, Fragment } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
 import {
   FaRoute,
   FaMapMarkedAlt,
@@ -315,8 +313,6 @@ const Home = () => {
         @keyframes tf-blob { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(20px, -25px) scale(1.08); } }
         .tf-blob { animation: tf-blob 10s ease-in-out infinite; }
       `}</style>
-
-        <Header />
 
         {/* Hero — animated gradient mesh, word-cascade headline, 3D-tilted device */}
         <section
@@ -1017,9 +1013,6 @@ const Home = () => {
               </div>
             </div>
           </section>
-
-          {/* Footer */}
-          <Footer />
 
         </div>
 

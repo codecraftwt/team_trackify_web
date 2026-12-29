@@ -2,8 +2,6 @@ import { useRef, useState, useEffect, useMemo } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useTheme, alpha, Box, Typography, Button, Container, Grid, ThemeProvider, createTheme } from '@mui/material';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
 import ScrollToTopButton from '../components/common/ScrollToTopButton';
 import { FaCheckCircle, FaGooglePlay, FaApple, FaRoute } from 'react-icons/fa';
 import { FiArrowRight } from 'react-icons/fi';
@@ -122,7 +120,6 @@ const About = () => {
   return (
     <ThemeProvider theme={theme}>
       <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ backgroundColor: theme.palette.background.paper }}>
-        <Header />
 
         {/* 1. Hero Section */}
         <section
@@ -737,7 +734,6 @@ const About = () => {
           </div>
         </section>
 
-        <Footer />
         <ScrollToTopButton />
       </div>
     </ThemeProvider>

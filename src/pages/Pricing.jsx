@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion, useInView } from 'framer-motion';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
 import ScrollToTopButton from '../components/common/ScrollToTopButton';
 import {
   Card,
@@ -926,7 +924,6 @@ const Pricing = () => {
           .tf-plan-scroll-dark::-webkit-scrollbar-thumb { background: rgba(206, 167, 44, 0.55); border-radius: 9999px; }
           .tf-plan-scroll-dark::-webkit-scrollbar-thumb:hover { background: #CEA72C; }
         `}</style>
-        <Header />
         <section className="relative overflow-hidden pt-24 pb-6 sm:pt-32 sm:pb-10">
           <div className="container-custom relative z-10">
             <motion.div
@@ -1376,7 +1373,6 @@ const Pricing = () => {
           </DialogActions>
         </Dialog>
 
-        <Footer />
         <ScrollToTopButton />
       </div>
     </ThemeProvider>

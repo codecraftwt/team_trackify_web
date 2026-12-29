@@ -4,8 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTheme, ThemeProvider, createTheme } from '@mui/material';
 import { useDispatch } from 'react-redux';
-import Header from '../components/layout/Header';
-import Footer from '../components/layout/Footer';
 import ScrollToTopButton from '../components/common/ScrollToTopButton';
 import {
   TextField,
@@ -112,7 +110,6 @@ const Contact = () => {
           overflowX: 'hidden',
         }}
       >
-        <Header />
 
         <main className="flex-grow pt-20 pb-8 sm:pt-28 sm:pb-14 lg:min-h-[calc(100vh-80px)] lg:flex lg:items-center">
           <div className="w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8">
@@ -435,7 +432,6 @@ const Contact = () => {
           </div>
         </main>
 
-        <Footer />
         <ScrollToTopButton />
       </Box>
     </ThemeProvider>

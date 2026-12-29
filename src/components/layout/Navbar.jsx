@@ -244,6 +244,19 @@ const Navbar = ({ sidebarCollapsed, onToggleSidebar, isMobile, mobileOpen }) => 
 
           {/* Right side */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 } }}>
+            <Typography
+              variant="caption"
+              sx={{
+                fontSize: { xs: '0.7rem', sm: '0.78rem' },
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '1px',
+                color: isSubAdmin ? theme.palette.secondary.main : theme.palette.primary.main,
+              }}
+            >
+              {roleName}
+            </Typography>
+
             <Tooltip title="Profile">
               <IconButton
                 onClick={handleProfileMenuOpen}

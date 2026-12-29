@@ -163,3 +163,33 @@ button:focus-visible {
   font-size: 16px !important;
   z-index: 10 !important;
 }
+
+@keyframes click-burst-line {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -3px) scaleY(0.5);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate(-50%, -11px) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -17px) scaleY(0.35);
+  }
+}
+
+.click-burst-line {
+  display: block;
+  width: 1.5px;
+  height: 6px;
+  border-radius: 9999px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .click-burst-line {
+    animation: click-burst-line 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}

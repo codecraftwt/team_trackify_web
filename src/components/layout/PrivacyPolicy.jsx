@@ -11,8 +11,6 @@ import {
   FiEye,
   FiAlertCircle,
 } from "react-icons/fi";
-import Header from "../layout/Header";
-import Footer from "../layout/Footer";
 
 const PrivacyPolicy = () => {
   const [activeSection, setActiveSection] = useState(0);
@@ -430,8 +428,6 @@ const PrivacyPolicy = () => {
           line-height: 1.6;
         }
       `}</style>
-      
-      <Header />
 
       {/* Banner / Hero Section */}
       <div className="bg-gradient-banner text-white py-5 text-center">
@@ -531,8 +527,6 @@ const PrivacyPolicy = () => {
           </Col>
         </Row>
       </Container>
-
-      <Footer />
     </div>
   );
 };

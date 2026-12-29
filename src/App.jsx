@@ -6,8 +6,10 @@ import { theme } from './theme';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import ScrollToTop from './components/common/ScrollToTop';
 import ChatWidget from './components/common/ChatWidget';
+import ClickBurst from './components/common/ClickBurst';
 // Layout
 import DashboardLayout from './components/layout/DashboardLayout';
+import PublicLayout from './components/layout/PublicLayout';
 
 // Public Pages
 import Home from './pages/Home';
@@ -70,14 +72,17 @@ function App() {
           }}>
           <ScrollToTop />
           <ChatWidget />
+          <ClickBurst />
           <Routes>
             {/* Public Routes */}
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/pricing" element={<Pricing />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/pricing" element={<Pricing />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            </Route>
 
             {/* Authentication Routes */}
             <Route
