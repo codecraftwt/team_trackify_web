@@ -340,18 +340,18 @@ const PrivacyPolicy = () => {
       <style>{`
         .sticky-sidebar {
           position: sticky;
-          top: 100px;
+          top: 84px;
           z-index: 10;
         }
         .sidebar-link {
           cursor: pointer;
-          transition: all 0.3s ease;
+          transition: all 0.25s ease;
           border-left: 3px solid transparent;
-          font-size: 0.92rem;
-          padding: 0.65rem 1rem;
+          font-size: 0.82rem;
+          padding: 0.42rem 0.75rem;
           display: flex;
           align-items: center;
-          gap: 0.75rem;
+          gap: 0.55rem;
           color: #4b5563;
           text-decoration: none;
           border-radius: 0 8px 8px 0;
@@ -369,23 +369,23 @@ const PrivacyPolicy = () => {
         }
         .policy-card {
           border: none;
-          box-shadow: 0 4px 25px rgba(84, 65, 97, 0.06);
-          border-radius: 16px;
+          box-shadow: 0 4px 20px rgba(84, 65, 97, 0.06);
+          border-radius: 14px;
         }
         .icon-wrapper {
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
           background: rgba(84, 65, 97, 0.08);
           color: #544161;
-          width: 46px;
-          height: 46px;
+          width: 36px;
+          height: 36px;
           display: flex;
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
         }
         .policy-section {
-          padding-bottom: 2rem;
-          margin-bottom: 2rem;
+          padding-bottom: 1.25rem;
+          margin-bottom: 1.25rem;
           border-bottom: 1px solid #f1ecf2;
         }
         .policy-section:last-child {
@@ -396,8 +396,8 @@ const PrivacyPolicy = () => {
         .policy-section:hover .icon-wrapper {
           background: #544161;
           color: #CEA72C !important;
-          transform: scale(1.08) rotate(5deg);
-          box-shadow: 0 4px 12px rgba(84, 65, 97, 0.25);
+          transform: scale(1.06) rotate(4deg);
+          box-shadow: 0 4px 12px rgba(84, 65, 97, 0.22);
         }
         .bg-gradient-banner {
           background: linear-gradient(135deg, #3B2D46 0%, #544161 55%, #6D5A79 100%);
@@ -412,38 +412,43 @@ const PrivacyPolicy = () => {
           pointer-events: none;
         }
         .policy-section h4 {
-          margin-top: 1.5rem;
+          margin-top: 0.9rem;
+          font-size: 0.88rem;
         }
         .policy-section ul {
-          padding-left: 1.25rem;
-          margin-top: 0.5rem;
-          margin-bottom: 1rem;
+          padding-left: 1.15rem;
+          margin-top: 0.35rem;
+          margin-bottom: 0.7rem;
         }
         .policy-section li {
-          margin-bottom: 0.4rem;
+          margin-bottom: 0.28rem;
           color: #4b5563;
+          font-size: 0.86rem;
+          line-height: 1.5;
         }
         .policy-section p {
           color: #4b5563;
-          line-height: 1.6;
+          font-size: 0.86rem;
+          line-height: 1.55;
+          margin-bottom: 0.5rem;
         }
       `}</style>
 
       {/* Banner / Hero Section */}
-      <div className="bg-gradient-banner text-white py-5 text-center">
-        <Container className="py-4">
+      <div className="bg-gradient-banner text-white pt-5 pb-4 text-center">
+        <Container className="pt-3 pb-2">
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.5 }}
           >
-            <h1 className="fw-bold display-5 mb-3 mt-4">Privacy Policy</h1>
-            <p className="lead opacity-90 max-w-2xl mx-auto" style={{ maxWidth: '650px', margin: '0 auto' }}>
+            <h1 className="fw-bold h2 mb-2 mt-3">Privacy Policy</h1>
+            <p className="opacity-90 mx-auto mb-0" style={{ maxWidth: '540px', fontSize: '0.92rem' }}>
               We value your trust. Read about how we collect, use, protect, and manage your data.
             </p>
-            <div className="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1.5 rounded-full mt-4 backdrop-blur-sm border border-white border-opacity-10">
-              <FiClock size={15} style={{ color: '#CEA72C' }} />
-              <span className="small">
+            <div className="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1 rounded-full mt-3 backdrop-blur-sm border border-white border-opacity-10">
+              <FiClock size={13} style={{ color: '#CEA72C' }} />
+              <span style={{ fontSize: '0.78rem' }}>
                 Last updated:{" "}
                 {new Date().toLocaleDateString("en-US", {
                   year: "numeric",
@@ -457,12 +462,12 @@ const PrivacyPolicy = () => {
       </div>
 
       {/* Content Section */}
-      <Container className="py-5">
-        <Row className="g-4">
+      <Container className="py-4" style={{ maxWidth: '1040px' }}>
+        <Row className="g-3">
           {/* Sticky Sidebar Navigation */}
           <Col lg={4} className="d-none d-lg-block">
-            <div className="sticky-sidebar bg-white p-4 rounded-4 shadow-sm border border-light">
-              <h5 className="fw-bold mb-4 text-secondary text-uppercase tracking-wider small" style={{ letterSpacing: '0.05em' }}>
+            <div className="sticky-sidebar bg-white p-3 rounded-4 shadow-sm border border-light">
+              <h5 className="fw-bold mb-2 text-secondary text-uppercase" style={{ letterSpacing: '0.05em', fontSize: '0.72rem' }}>
                 Table of Contents
               </h5>
               <div className="d-flex flex-column gap-1">
@@ -474,7 +479,7 @@ const PrivacyPolicy = () => {
                       className={`sidebar-link ${activeSection === index ? 'active' : ''}`}
                       onClick={() => scrollToSection(index)}
                     >
-                      <span className="small fw-semibold">{index + 1}.</span>
+                      <span className="fw-semibold" style={{ fontSize: '0.78rem' }}>{index + 1}.</span>
                       <span className="text-truncate">{displayTitle}</span>
                     </div>
                   );
@@ -486,27 +491,27 @@ const PrivacyPolicy = () => {
           {/* Policy Body */}
           <Col lg={8}>
             <Card className="policy-card">
-              <Card.Body className="p-4 p-lg-5">
+              <Card.Body className="p-3 p-lg-4">
                 {policySections.map((section, index) => (
                   <div
                     key={index}
                     id={`section-${index}`}
                     className="policy-section"
                   >
-                    <div className="d-flex align-items-center gap-3 mb-4">
+                    <div className="d-flex align-items-center gap-2.5 mb-3">
                       <div className="icon-wrapper rounded-3">
                         {section.icon}
                       </div>
-                      <h3 className="fw-bold mb-0 h5 text-dark">
+                      <h3 className="fw-bold mb-0 fs-6 text-dark">
                         {section.title}
                       </h3>
                     </div>
 
                     {section.subsections ? (
-                      <div className="ps-md-4">
+                      <div className="ps-md-3">
                         {section.subsections.map((subsection, subIndex) => (
-                          <div key={subIndex} className="mb-4">
-                            <h4 className="fw-bold mb-2 h6" style={{ color: '#544161' }}>
+                          <div key={subIndex} className="mb-3">
+                            <h4 className="fw-bold mb-1" style={{ color: '#544161' }}>
                               {subsection.title}
                             </h4>
                             <div>
@@ -516,7 +521,7 @@ const PrivacyPolicy = () => {
                         ))}
                       </div>
                     ) : (
-                      <div className="ps-md-4">
+                      <div className="ps-md-3">
                         {section.content}
                       </div>
                     )}

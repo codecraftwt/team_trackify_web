@@ -1542,7 +1542,7 @@ const PlanManagement = () => {
                   {!isMobile && (viewMode === 'list' ? 'List view' : 'Card view')} • Sorted by {getSortButtonText()} • {subscriptionPlans.length} plans found
                 </Typography>
               </Box>
-              {loading || isRefreshing ? (
+              {(loading || isRefreshing) && plansList.length === 0 ? (
                 <Box sx={{ display: "flex", justifyContent: "center", py: { xs: 3, sm: 4, md: 6 } }}>
                   <CircularProgress size={28} sx={{ color: theme.palette.primary.main }} />
                 </Box>
@@ -1560,11 +1560,11 @@ const PlanManagement = () => {
                     </Box>
                   ) : (
                     <>
-                      {isMobile ? (
-                        <MobileCardView plans={subscriptionPlans} />
-                      ) : (
-                        viewMode === 'list' ? <DesktopTableView plans={subscriptionPlans} /> : <CardGridView plans={subscriptionPlans} />
-                      )}
+                      {isMobile
+                        ? MobileCardView({ plans: subscriptionPlans })
+                        : viewMode === 'list'
+                          ? DesktopTableView({ plans: subscriptionPlans })
+                          : CardGridView({ plans: subscriptionPlans })}
                     </>
                   )}
                 </>
@@ -1617,7 +1617,7 @@ const PlanManagement = () => {
                   {!isMobile && (viewMode === 'list' ? 'List view' : 'Card view')} • {addOnPlans.length} add-on {addOnPlans.length === 1 ? 'plan' : 'plans'} found
                 </Typography>
               </Box>
-              {loading || isRefreshing ? (
+              {(loading || isRefreshing) && plansList.length === 0 ? (
                 <Box sx={{ display: "flex", justifyContent: "center", py: { xs: 3, sm: 4, md: 5 } }}>
                   <CircularProgress size={28} sx={{ color: theme.palette.primary.main }} />
                 </Box>
@@ -1632,11 +1632,11 @@ const PlanManagement = () => {
                     </Box>
                   ) : (
                     <>
-                      {isMobile ? (
-                        <MobileCardView plans={addOnPlans} isAddOn />
-                      ) : (
-                        viewMode === 'list' ? <DesktopTableView plans={addOnPlans} isAddOn /> : <CardGridView plans={addOnPlans} isAddOn />
-                      )}
+                      {isMobile
+                        ? MobileCardView({ plans: addOnPlans, isAddOn: true })
+                        : viewMode === 'list'
+                          ? DesktopTableView({ plans: addOnPlans, isAddOn: true })
+                          : CardGridView({ plans: addOnPlans, isAddOn: true })}
                     </>
                   )}
                 </>

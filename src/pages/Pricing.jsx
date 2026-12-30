@@ -263,7 +263,7 @@ const CouponSection = () => {
   ];
 
   return (
-    <section className="pt-8 pb-6 sm:min-h-screen sm:flex sm:items-center sm:py-16 md:py-20 relative overflow-hidden" style={{ backgroundColor: '#FAF6F8' }}>
+    <section className="pt-4 pb-6 sm:py-8 relative overflow-hidden" style={{ backgroundColor: '#FAF6F8' }}>
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center">
           {/* Left Column */}
@@ -1063,7 +1063,7 @@ const Pricing = () => {
           </div>
         </section>
 
-        <section className="pb-14 sm:pb-20">
+        <section className="pb-6 sm:pb-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap justify-center items-stretch gap-4 sm:gap-5">
               {loading ? (
@@ -1102,7 +1102,7 @@ const Pricing = () => {
         <CouponSection theme={theme} />
 
         <section
-          className="pt-6 pb-8 sm:min-h-screen sm:flex sm:items-center sm:justify-center sm:py-12"
+          className="pt-4 pb-10 sm:py-10"
           style={{ backgroundColor: '#FAF6F8' }}
         >
           <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
