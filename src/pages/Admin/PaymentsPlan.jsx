@@ -101,8 +101,7 @@ import CouponPopup from "../Admin/component/CouponPopup";
 // ─────────────────────────────────────────────────────────────
 // Plan Card Skeleton
 // ─────────────────────────────────────────────────────────────
-const PlanCardSkeleton = () => {
-  const theme = useTheme();
+const PlanCardSkeleton = ({ isCustom = false }) => {
   return (
     <Grid item xs={12} md={6} lg={4} sx={{ display: "flex" }}>
       <Card
@@ -112,41 +111,41 @@ const PlanCardSkeleton = () => {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          borderRadius: 2,
+          borderRadius: 3,
           border: "1px solid",
-          borderColor: alpha(theme.palette.divider, 0.6),
-          bgcolor: "#ffffff",
-          boxShadow: "0 2px 12px rgba(15, 23, 42, 0.04)",
+          borderColor: isCustom ? "rgba(206, 167, 44, 0.35)" : "rgba(255, 255, 255, 0.14)",
+          bgcolor: isCustom ? "#282628" : "#7D7187",
+          boxShadow: "0 12px 28px rgba(26, 22, 29, 0.12)",
         }}
       >
-        <CardContent sx={{ p: 2, flexGrow: 1, display: "flex", flexDirection: "column" }}>
+        <CardContent sx={{ p: 2.5, flexGrow: 1, display: "flex", flexDirection: "column" }}>
           {/* Header Row: Icon Avatar + Title/Subtitle + Duration Chip */}
-          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1.5 }}>
+          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
               <Skeleton
-                variant="rounded"
-                width={32}
-                height={32}
-                sx={{ borderRadius: "50%", bgcolor: alpha(theme.palette.primary.main, 0.08) }}
+                variant="circular"
+                width={34}
+                height={34}
+                sx={{ bgcolor: "rgba(206, 167, 44, 0.24)" }}
               />
               <Box>
-                <Skeleton variant="text" width={90} height={20} sx={{ borderRadius: "4px" }} />
-                <Skeleton variant="text" width={55} height={14} sx={{ borderRadius: "4px", mt: 0.2 }} />
+                <Skeleton variant="text" width={105} height={22} sx={{ bgcolor: "rgba(255, 255, 255, 0.18)" }} />
+                <Skeleton variant="text" width={65} height={14} sx={{ bgcolor: "rgba(255, 255, 255, 0.12)" }} />
               </Box>
             </Box>
             <Skeleton
               variant="rounded"
-              width={55}
-              height={20}
-              sx={{ borderRadius: "10px", bgcolor: alpha(theme.palette.primary.main, 0.08) }}
+              width={60}
+              height={22}
+              sx={{ borderRadius: "9999px", bgcolor: "rgba(255, 255, 255, 0.16)" }}
             />
           </Box>
 
           {/* Price & Duration */}
-          <Box sx={{ mb: 1.5 }}>
+          <Box sx={{ mb: 2 }}>
             <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.8 }}>
-              <Skeleton variant="rounded" width={90} height={28} sx={{ borderRadius: "6px" }} />
-              <Skeleton variant="text" width={40} height={18} />
+              <Skeleton variant="rounded" width={100} height={34} sx={{ borderRadius: 1.5, bgcolor: "rgba(206, 167, 44, 0.35)" }} />
+              <Skeleton variant="text" width={48} height={18} sx={{ bgcolor: "rgba(255, 255, 255, 0.14)" }} />
             </Box>
           </Box>
 
@@ -156,51 +155,40 @@ const PlanCardSkeleton = () => {
               display: "flex",
               alignItems: "center",
               gap: 1,
-              mb: 1.5,
-              p: 1,
-              bgcolor: "background.default",
-              borderRadius: 1.5,
-              border: "1px solid",
-              borderColor: alpha(theme.palette.divider, 0.4),
+              mb: 2,
+              p: 1.1,
+              bgcolor: "rgba(255, 255, 255, 0.08)",
+              borderRadius: 2,
+              border: "1px solid rgba(255, 255, 255, 0.1)",
             }}
           >
-            <Skeleton variant="circular" width={16} height={16} sx={{ flexShrink: 0 }} />
-            <Skeleton variant="text" width="60%" height={16} />
+            <Skeleton variant="circular" width={16} height={16} sx={{ flexShrink: 0, bgcolor: "rgba(206, 167, 44, 0.35)" }} />
+            <Skeleton variant="text" width="60%" height={16} sx={{ bgcolor: "rgba(255, 255, 255, 0.15)" }} />
           </Box>
 
-          <Divider sx={{ mb: 1.5, borderColor: alpha(theme.palette.divider, 0.5) }} />
+          <Divider sx={{ mb: 1.75, borderColor: "rgba(255, 255, 255, 0.12)" }} />
 
           {/* Features Section */}
           <Box sx={{ flexGrow: 1 }}>
-            <Skeleton variant="text" width={90} height={16} sx={{ mb: 1, fontWeight: 700 }} />
-            <Stack spacing={0.8}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                <Skeleton variant="circular" width={13} height={13} sx={{ bgcolor: alpha(theme.palette.success.main, 0.2), flexShrink: 0 }} />
-                <Skeleton variant="text" width="85%" height={14} />
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                <Skeleton variant="circular" width={13} height={13} sx={{ bgcolor: alpha(theme.palette.success.main, 0.2), flexShrink: 0 }} />
-                <Skeleton variant="text" width="70%" height={14} />
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                <Skeleton variant="circular" width={13} height={13} sx={{ bgcolor: alpha(theme.palette.success.main, 0.2), flexShrink: 0 }} />
-                <Skeleton variant="text" width="90%" height={14} />
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                <Skeleton variant="circular" width={13} height={13} sx={{ bgcolor: alpha(theme.palette.success.main, 0.2), flexShrink: 0 }} />
-                <Skeleton variant="text" width="60%" height={14} />
-              </Box>
+            <Skeleton variant="text" width={95} height={16} sx={{ mb: 1, bgcolor: "rgba(255, 255, 255, 0.18)" }} />
+            <Stack spacing={0.9}>
+              {[85, 70, 90].map((w, idx) => (
+                <Box key={idx} sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
+                  <Skeleton variant="circular" width={14} height={14} sx={{ bgcolor: "rgba(206, 167, 44, 0.32)", flexShrink: 0 }} />
+                  <Skeleton variant="text" width={`${w}%`} height={14} sx={{ bgcolor: "rgba(255, 255, 255, 0.14)" }} />
+                </Box>
+              ))}
             </Stack>
           </Box>
         </CardContent>
 
         {/* Action Button */}
-        <CardActions sx={{ p: 2, pt: 0 }}>
+        <CardActions sx={{ p: 2.5, pt: 0 }}>
           <Skeleton
             variant="rounded"
             width="100%"
-            height={34}
-            sx={{ borderRadius: 1.5, bgcolor: alpha(theme.palette.primary.main, 0.12) }}
+            height={38}
+            sx={{ borderRadius: "9999px", bgcolor: "rgba(206, 167, 44, 0.32)" }}
           />
         </CardActions>
       </Card>
@@ -1796,6 +1784,23 @@ const PaymentPlans = () => {
             <Skeleton variant="rounded" width={120} height={32} sx={{ borderRadius: 2 }} />
           </Box>
 
+          {/* Custom Plan Skeleton */}
+          <Box sx={{ mb: 3.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
+              <Avatar sx={{ bgcolor: alpha("#9c27b0", 0.1), color: "#9c27b0", width: 28, height: 28 }}>
+                <BuildIcon sx={{ fontSize: 16 }} />
+              </Avatar>
+              <Typography fontWeight={600} sx={{ fontSize: "0.95rem", color: "text.primary" }}>
+                Your Custom Plan
+              </Typography>
+            </Box>
+            <Grid container spacing={2} alignItems="stretch">
+              <PlanCardSkeleton isCustom />
+            </Grid>
+          </Box>
+
+          <Divider sx={{ my: 3, borderColor: alpha(theme.palette.primary.main, 0.14) }} />
+
           <Box sx={{ mb: 3.5 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
               <Avatar sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), color: theme.palette.primary.main, width: 28, height: 28 }}>
@@ -1961,10 +1966,9 @@ const PaymentPlans = () => {
             </Box>
 
             {fetchingCustomPlan ? (
-              <Box sx={{ mb: 3, p: 2, textAlign: "center" }}>
-                <CircularProgress size={24} />
-                <Typography sx={{ mt: 1, fontSize: "0.75rem", color: "text.secondary" }}>Loading your custom plan...</Typography>
-              </Box>
+              <Grid container spacing={2} sx={{ mb: 1 }}>
+                <PlanCardSkeleton isCustom />
+              </Grid>
             ) : userCustomPlan ? (
               <Grid container spacing={2} sx={{ mb: 1 }}>
                 <Grid item xs={12} md={6} lg={4}>
@@ -2320,6 +2324,7 @@ const PaymentPlans = () => {
         </AnimatePresence>
 
         {/* Subscription Plans */}
+        <Divider sx={{ mb: 3, borderColor: alpha(theme.palette.primary.main, 0.14) }} />
         <Box sx={{ mb: 3.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
             <Avatar sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), color: theme.palette.primary.main, width: 28, height: 28 }}>
